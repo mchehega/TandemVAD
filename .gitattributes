@@ -1,0 +1,3 @@
+*.npz -text
+*.npy -text
+*.jpg -text

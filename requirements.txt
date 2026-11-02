@@ -1,0 +1,13 @@
+torch
+torchvision
+transformers
+huggingface-hub
+tokenizers
+accelerate
+safetensors
+pillow
+numpy
+scipy
+matplotlib
+scikit-learn
+opencv-python
