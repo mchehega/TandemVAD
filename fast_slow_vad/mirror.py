@@ -57,3 +57,26 @@ def fetch(i):
             return part
         time.sleep(2**attempt)
     raise IOError(f"failed range {a}-{b}")
+
+
+if __name__ == "__main__":
+    PARTS.mkdir(exist_ok=True)
+    if not DEST.is_file():
+        h = hashlib.sha256()
+        with ThreadPoolExecutor(6) as pool, DEST.with_suffix(".tmp").open("wb") as out:
+            for part in pool.map(fetch, range((SIZE + CHUNK - 1) // CHUNK)):
+                chunk = part.read_bytes()
+                h.update(chunk)
+                out.write(chunk)
+        if h.hexdigest() != SHA:
+            raise ValueError("checksum mismatch")
+        DEST.with_suffix(".tmp").replace(DEST)
+        for i in range((SIZE + CHUNK - 1) // CHUNK):
+            (PARTS / f"{i:04d}").unlink()
+    digest = hashlib.sha256()
+    with DEST.open("rb") as source:
+        for block in iter(lambda: source.read(2**20), b""):
+            digest.update(block)
+    if digest.hexdigest() != SHA:
+        raise ValueError("incorrect local checksum")
+    print(DEST, "sha256", digest.hexdigest(), flush=True)
