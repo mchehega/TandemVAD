@@ -88,3 +88,7 @@ def prepare():
         )
         print(name, n, len(idx), int(y.sum()), disagreement, flush=True)
     (ROOT / "manifest.json").write_text(json.dumps(info, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    prepare()
