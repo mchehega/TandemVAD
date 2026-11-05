@@ -2,3 +2,15 @@
 __pycache__/
 *.pyc
 .DS_Store
+# 可重新生成的输出
+/build/
+/outputs/
+# 权重、原始采样帧与特征缓存，体积较大，不随包提供
+/fast_slow_vad/models/
+/fast_slow_vad/cache/ped2/
+/fast_slow_vad/cache/avenue/
+/fast_slow_vad/cache/vlm/
+/fast_slow_vad/cache/three/
+/fast_slow_vad/data/*/T*[0-9].npy
+/fast_slow_vad/data/*/manifest.json
+/fast_slow_vad/logs/
