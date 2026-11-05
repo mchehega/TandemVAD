@@ -88,3 +88,7 @@ def main():
             controls[video + str(int(history))] = margins
         print(video, len(calls), round(time.monotonic() - start, 2), flush=True)
     np.savez(OUT / "controls.npz", **controls)
+
+
+if __name__ == "__main__":
+    main()
