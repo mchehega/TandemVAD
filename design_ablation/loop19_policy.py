@@ -33,3 +33,14 @@ class Policy:
         if self.strategy == "gate":
             return score > self.threshold
         return True
+
+
+def replay(scores, positive, threshold, interval, strategy, delay):
+    state = Policy(threshold, interval, strategy)
+    predictions = np.zeros((2, len(scores)), bool)
+    for index, score in enumerate(scores):
+        predictions[1, index] = state.request(index, score)
+        if index >= delay and predictions[1, index - delay]:
+            state.receive(index, positive[index - delay])
+        predictions[0, index] = state.alarm(index, score)
+    return predictions

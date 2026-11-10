@@ -126,3 +126,102 @@ def read_rgb(path):
     if frame is None:
         raise OSError(path)
     return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+
+def stream(detector, worker, name, paths, fps, output):
+    state = Policy(detector.threshold)
+    pending = None
+    records = []
+    started = time.monotonic()
+    with (output / (name + ".jsonl")).open("w") as log:
+        for index, path in enumerate(paths):
+            deadline = started + index / fps
+            time.sleep(max(0, deadline - time.monotonic()))
+            frame = read_rgb(path)
+            score, reference = detector.inspect(frame)
+            answer, latency, source = None, None, None
+            if pending is not None and pending.done():
+                answer, latency = pending.result()
+                state.receive(index, answer > 0)
+                source = sent
+                pending = None
+            query = pending is None and state.request(index, score)
+            if query:
+                sent = index
+                pending = worker.submit(detector.judge, reference, frame)
+            alarm = state.alarm(index, score)
+            record = dict(
+                index=index,
+                score=score,
+                ref=reference,
+                query=query,
+                answer=answer,
+                source=source,
+                judge_ms=latency,
+                alarm=alarm,
+                output_ms=(time.monotonic() - deadline) * 1000,
+            )
+            print(json.dumps(record), file=log, flush=True)
+            records.append(record)
+            if alarm and (index == 0 or not records[-2]["alarm"]):
+                print("ALARM", name, index, flush=True)
+    if pending is not None:
+        pending.result()
+    print(
+        "completed",
+        name,
+        len(records),
+        round(time.monotonic() - started, 3),
+        flush=True,
+    )
+    return records
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fps", type=float, default=10)
+    parser.add_argument(
+        "--frames", type=Path, help="Numbered JPEG frames in order, from this camera"
+    )
+    parser.add_argument("--output", type=Path, default=OUT / "live")
+    args = parser.parse_args()
+    if not np.isfinite(args.fps) or args.fps <= 0:
+        parser.error("fps must be positive")
+    args.output.mkdir(parents=True, exist_ok=False)
+    torch.set_num_threads(2)
+    cv2.setNumThreads(1)
+    started = time.monotonic()
+    detector = Detector()
+    stats = dict(
+        fps=args.fps,
+        load_seconds=time.monotonic() - started,
+        gpu=torch.cuda.get_device_name(),
+    )
+    sources = (
+        {"input": args.frames}
+        if args.frames
+        else {video: ROOT / "ped2/testing/frames" / video[-2:] for video in TEST}
+    )
+    records = []
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        for name, folder in sources.items():
+            paths = sorted(folder.glob("*.jpg"), key=lambda path: int(path.stem))
+            if not paths:
+                raise ValueError(f"No frames in {folder}")
+            records.extend(stream(detector, worker, name, paths, args.fps, args.output))
+    stats.update(
+        peak_mib=torch.cuda.max_memory_allocated() / 2**20,
+        frames=len(records),
+        missed=sum(row["output_ms"] > 1000 / args.fps for row in records),
+    )
+    for field in ("judge_ms", "output_ms"):
+        values = [row[field] for row in records if row[field] is not None]
+        stats[field] = (
+            np.percentile(values, [50, 95, 99, 100]).tolist() if values else []
+        )
+    print(stats, flush=True)
+    (args.output / "runtime.json").write_text(json.dumps(stats, indent=2))
+
+
+if __name__ == "__main__":
+    main()
