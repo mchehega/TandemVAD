@@ -59,3 +59,76 @@ def tracks(images):
     coherent = speed * gain.min(1).clip(min=0)
     order = np.argsort(coherent)[-32:]
     return np.column_stack((coherent, gain))[order], trajectory[order]
+
+
+def extract(paths):
+    images = [cv2.imread(str(path), 0) for path in paths]
+    assert all(image.shape == (240, 360) for image in images)
+    return [
+        tracks([images[index - lag] for lag in LAGS])
+        for index in range(LAGS[-1], len(paths))
+    ]
+
+
+def score(records, bank, scale):
+    counts = [len(features) for features, _ in records]
+    values = np.concatenate([features for features, _ in records])
+    candidates = torch.from_numpy(values).cuda() / scale
+    distances = []
+    for chunk in candidates.split(256):
+        excess = chunk[:, None] - bank[None]
+        if not SYMMETRIC:
+            excess = torch.relu(excess)
+        distances.append(excess.square().sum(-1).amin(1).sqrt())
+    scores = torch.cat(distances).cpu().numpy()
+    length = len(records) + LAGS[-1]
+    result = np.zeros((length, 1 + 3 + 2 * len(LAGS)), np.float32)
+    for index, ((features, paths), group) in enumerate(
+        zip(records, np.split(scores, np.cumsum(counts)[:-1])), LAGS[-1]
+    ):
+        best = group.argmax()
+        result[index] = np.r_[group[best], features[best], paths[best].ravel()]
+    assert np.isfinite(result).all()
+    return result
+
+
+def main():
+    cv2.setNumThreads(4)
+    torch.set_num_threads(2)
+    assert hashlib.sha256((ROOT / "ped2.tar.gz").read_bytes()).hexdigest() == DIGEST
+    OUT.mkdir(exist_ok=False)
+    files = dict(dataset())
+    start = time.monotonic()
+    train = []
+    for name in list(files)[:12]:
+        assert name.startswith("training")
+        train.extend(features for features, _ in extract(files[name])[::4])
+        print(name, round(time.monotonic() - start, 1), flush=True)
+    raw = torch.from_numpy(np.concatenate(train)).cuda()
+    scale = raw.std(0)
+    assert (scale > 0).all()
+    bank = raw / scale
+    results = {}
+    for name in CAL + TEST:
+        if name == TEST[0]:
+            normal = np.concatenate([results[video][LAGS[-1] :, 0] for video in CAL])
+            threshold = float(np.quantile(normal, 0.99))
+            meta = dict(
+                archive=DIGEST,
+                gpu=torch.cuda.get_device_name(),
+                bank_size=len(raw),
+                symmetric=SYMMETRIC,
+                std=scale.tolist(),
+                threshold=threshold,
+                calibration_frames=len(normal),
+                calibration_exceed=int((normal > threshold).sum()),
+            )
+            (OUT / "motion.json").write_text(json.dumps(meta, indent=2))
+            print(meta, flush=True)
+        results[name] = score(extract(files[name]), bank, scale)
+        print(name, round(time.monotonic() - start, 1), flush=True)
+    np.savez_compressed(OUT / "motion.npz", **results)
+
+
+if __name__ == "__main__":
+    main()
