@@ -1,1 +1,14 @@
-{"archive":"5fee2130539942ebf0a948bc3907ffdcb2a51f559dbfeeb6163a990391946042","gpu":"NVIDIA GeForce RTX 4090 D","bank_size":14272,"symmetric":true,"std":[0.11793936789035797,0.16531606018543243,0.14683623611927032],"threshold":0.5317871570587158,"calibration_frames":582,"calibration_exceed":6}
+{
+  "archive": "5fee2130539942ebf0a948bc3907ffdcb2a51f559dbfeeb6163a990391946042",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "bank_size": 14272,
+  "symmetric": true,
+  "std": [
+    0.11793936789035797,
+    0.16531606018543243,
+    0.14683623611927032
+  ],
+  "threshold": 0.5317871570587158,
+  "calibration_frames": 582,
+  "calibration_exceed": 6
+}
