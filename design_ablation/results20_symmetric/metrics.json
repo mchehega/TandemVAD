@@ -1,1 +1,1626 @@
-{"totals":{"baseline":{"hit":11,"tp":1308,"fp":5,"calls":144,"gained":0,"lost":0},"full":{"hit":11,"tp":1348,"fp":5,"calls":160,"gained":58,"lost":18},"motion_raw":{"hit":12,"tp":1298,"fp":10,"calls":0,"gained":187,"lost":197},"motion_judged":{"hit":11,"tp":974,"fp":6,"calls":135,"gained":101,"lost":435},"bypass":{"hit":12,"tp":1458,"fp":9,"calls":131,"gained":159,"lost":9},"ordered":{"hit":11,"tp":1368,"fp":5,"calls":160,"gained":83,"lost":23},"ordered_d2":{"hit":11,"tp":1362,"fp":4,"calls":160,"gained":87,"lost":33},"reverse":{"hit":11,"tp":1368,"fp":5,"calls":160,"gained":76,"lost":16},"shuffled":{"hit":11,"tp":1358,"fp":5,"calls":160,"gained":73,"lost":23},"single":{"hit":11,"tp":1373,"fp":9,"calls":160,"gained":83,"lost":18},"random":{"hit":11,"tp":1278,"fp":5,"calls":160,"gained":52,"lost":82}},"funnel":{"event":1648,"active_event":1167,"active_normal":0,"local_event":29,"local_normal":0,"yes_event":19,"yes_normal":0,"displaced":39},"video12":{"peak":1.6783785820007324,"peak_frame":144,"half_covered":39,"overlap":49,"half_covered_active":20,"half_covered_queried":3,"half_covered_yes":0,"requests":[{"frame":128,"coverage":0.6101,"yes":false,"event":true},{"frame":138,"coverage":0.443,"yes":false,"event":true},{"frame":148,"coverage":0.8101,"yes":false,"event":true},{"frame":158,"coverage":0.6677,"yes":false,"event":true},{"frame":170,"coverage":0.0,"yes":false,"event":true}]},"local_ms":[76.54018327593803,78.36840450763702,78.94949615001678],"videos":{"baseline":[{"video":"testing01","hit":1,"tp":105,"fp":0,"calls":11,"first":67,"gained":0,"lost":0},{"video":"testing02","hit":1,"tp":71,"fp":0,"calls":9,"first":98,"gained":0,"lost":0},{"video":"testing03","hit":1,"tp":130,"fp":0,"calls":13,"first":2,"gained":0,"lost":0},{"video":"testing04","hit":1,"tp":148,"fp":0,"calls":15,"first":33,"gained":0,"lost":0},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":13,"first":8,"gained":0,"lost":0},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":8,"gained":0,"lost":0},{"video":"testing07","hit":1,"tp":133,"fp":5,"calls":15,"first":46,"gained":0,"lost":0},{"video":"testing08","hit":1,"tp":179,"fp":0,"calls":18,"first":2,"gained":0,"lost":0},{"video":"testing09","hit":1,"tp":83,"fp":0,"calls":9,"first":22,"gained":0,"lost":0},{"video":"testing10","hit":1,"tp":129,"fp":0,"calls":13,"first":2,"gained":0,"lost":0},{"video":"testing11","hit":1,"tp":60,"fp":0,"calls":10,"first":18,"gained":0,"lost":0},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":2,"first":null,"gained":0,"lost":0}],"full":[{"video":"testing01","hit":1,"tp":113,"fp":0,"calls":12,"first":67,"gained":8,"lost":0},{"video":"testing02","hit":1,"tp":83,"fp":0,"calls":10,"first":98,"gained":12,"lost":0},{"video":"testing03","hit":1,"tp":140,"fp":0,"calls":15,"first":2,"gained":10,"lost":0},{"video":"testing04","hit":1,"tp":148,"fp":0,"calls":15,"first":33,"gained":0,"lost":0},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":13,"first":8,"gained":1,"lost":1},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":8,"gained":0,"lost":0},{"video":"testing07","hit":1,"tp":133,"fp":5,"calls":15,"first":46,"gained":0,"lost":0},{"video":"testing08","hit":1,"tp":179,"fp":0,"calls":18,"first":2,"gained":0,"lost":0},{"video":"testing09","hit":1,"tp":99,"fp":0,"calls":10,"first":22,"gained":16,"lost":0},{"video":"testing10","hit":1,"tp":133,"fp":0,"calls":14,"first":2,"gained":4,"lost":0},{"video":"testing11","hit":1,"tp":50,"fp":0,"calls":15,"first":18,"gained":7,"lost":17},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":7,"first":null,"gained":0,"lost":0}],"motion_raw":[{"video":"testing01","hit":1,"tp":91,"fp":0,"calls":0,"first":90,"gained":8,"lost":22},{"video":"testing02","hit":1,"tp":74,"fp":0,"calls":0,"first":105,"gained":12,"lost":9},{"video":"testing03","hit":1,"tp":132,"fp":4,"calls":0,"first":15,"gained":15,"lost":13},{"video":"testing04","hit":1,"tp":136,"fp":0,"calls":0,"first":45,"gained":0,"lost":12},{"video":"testing05","hit":1,"tp":116,"fp":4,"calls":0,"first":14,"gained":2,"lost":6},{"video":"testing06","hit":1,"tp":138,"fp":2,"calls":0,"first":20,"gained":2,"lost":14},{"video":"testing07","hit":1,"tp":90,"fp":0,"calls":0,"first":73,"gained":0,"lost":43},{"video":"testing08","hit":1,"tp":167,"fp":0,"calls":0,"first":14,"gained":0,"lost":12},{"video":"testing09","hit":1,"tp":89,"fp":0,"calls":0,"first":32,"gained":16,"lost":10},{"video":"testing10","hit":1,"tp":84,"fp":0,"calls":0,"first":41,"gained":4,"lost":49},{"video":"testing11","hit":1,"tp":131,"fp":0,"calls":0,"first":21,"gained":78,"lost":7},{"video":"testing12","hit":1,"tp":50,"fp":0,"calls":0,"first":129,"gained":50,"lost":0}],"motion_judged":[{"video":"testing01","hit":1,"tp":70,"fp":0,"calls":10,"first":90,"gained":6,"lost":41},{"video":"testing02","hit":1,"tp":74,"fp":0,"calls":8,"first":105,"gained":12,"lost":9},{"video":"testing03","hit":1,"tp":120,"fp":0,"calls":14,"first":15,"gained":7,"lost":17},{"video":"testing04","hit":1,"tp":66,"fp":0,"calls":14,"first":95,"gained":0,"lost":82},{"video":"testing05","hit":1,"tp":116,"fp":4,"calls":12,"first":14,"gained":2,"lost":6},{"video":"testing06","hit":1,"tp":118,"fp":2,"calls":14,"first":42,"gained":2,"lost":34},{"video":"testing07","hit":1,"tp":50,"fp":0,"calls":9,"first":93,"gained":0,"lost":83},{"video":"testing08","hit":1,"tp":117,"fp":0,"calls":17,"first":24,"gained":0,"lost":62},{"video":"testing09","hit":1,"tp":89,"fp":0,"calls":9,"first":32,"gained":16,"lost":10},{"video":"testing10","hit":1,"tp":74,"fp":0,"calls":9,"first":76,"gained":4,"lost":59},{"video":"testing11","hit":1,"tp":80,"fp":0,"calls":14,"first":35,"gained":52,"lost":32},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":5,"first":null,"gained":0,"lost":0}],"bypass":[{"video":"testing01","hit":1,"tp":113,"fp":0,"calls":11,"first":67,"gained":8,"lost":0},{"video":"testing02","hit":1,"tp":83,"fp":0,"calls":8,"first":98,"gained":12,"lost":0},{"video":"testing03","hit":1,"tp":145,"fp":4,"calls":11,"first":2,"gained":15,"lost":0},{"video":"testing04","hit":1,"tp":148,"fp":0,"calls":15,"first":33,"gained":0,"lost":0},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":12,"first":8,"gained":1,"lost":1},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":8,"gained":0,"lost":0},{"video":"testing07","hit":1,"tp":133,"fp":5,"calls":15,"first":46,"gained":0,"lost":0},{"video":"testing08","hit":1,"tp":179,"fp":0,"calls":18,"first":2,"gained":0,"lost":0},{"video":"testing09","hit":1,"tp":99,"fp":0,"calls":7,"first":22,"gained":16,"lost":0},{"video":"testing10","hit":1,"tp":133,"fp":0,"calls":10,"first":2,"gained":4,"lost":0},{"video":"testing11","hit":1,"tp":105,"fp":0,"calls":6,"first":18,"gained":53,"lost":8},{"video":"testing12","hit":1,"tp":50,"fp":0,"calls":2,"first":129,"gained":50,"lost":0}],"ordered":[{"video":"testing01","hit":1,"tp":103,"fp":0,"calls":12,"first":67,"gained":5,"lost":7},{"video":"testing02","hit":1,"tp":83,"fp":0,"calls":10,"first":98,"gained":12,"lost":0},{"video":"testing03","hit":1,"tp":130,"fp":0,"calls":15,"first":2,"gained":7,"lost":7},{"video":"testing04","hit":1,"tp":148,"fp":0,"calls":15,"first":33,"gained":0,"lost":0},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":13,"first":8,"gained":1,"lost":1},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":8,"gained":0,"lost":0},{"video":"testing07","hit":1,"tp":133,"fp":5,"calls":15,"first":46,"gained":0,"lost":0},{"video":"testing08","hit":1,"tp":179,"fp":0,"calls":18,"first":2,"gained":0,"lost":0},{"video":"testing09","hit":1,"tp":99,"fp":0,"calls":10,"first":22,"gained":16,"lost":0},{"video":"testing10","hit":1,"tp":133,"fp":0,"calls":14,"first":2,"gained":4,"lost":0},{"video":"testing11","hit":1,"tp":90,"fp":0,"calls":15,"first":18,"gained":38,"lost":8},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":7,"first":null,"gained":0,"lost":0}],"ordered_d2":[{"video":"testing01","hit":1,"tp":102,"fp":0,"calls":12,"first":68,"gained":7,"lost":10},{"video":"testing02","hit":1,"tp":82,"fp":0,"calls":10,"first":99,"gained":12,"lost":1},{"video":"testing03","hit":1,"tp":130,"fp":0,"calls":15,"first":3,"gained":7,"lost":7},{"video":"testing04","hit":1,"tp":147,"fp":0,"calls":15,"first":34,"gained":0,"lost":1},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":13,"first":9,"gained":1,"lost":1},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":9,"gained":1,"lost":1},{"video":"testing07","hit":1,"tp":133,"fp":4,"calls":15,"first":46,"gained":1,"lost":1},{"video":"testing08","hit":1,"tp":178,"fp":0,"calls":18,"first":3,"gained":0,"lost":1},{"video":"testing09","hit":1,"tp":98,"fp":0,"calls":10,"first":23,"gained":16,"lost":1},{"video":"testing10","hit":1,"tp":132,"fp":0,"calls":14,"first":3,"gained":5,"lost":2},{"video":"testing11","hit":1,"tp":90,"fp":0,"calls":15,"first":19,"gained":37,"lost":7},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":7,"first":null,"gained":0,"lost":0}],"reverse":[{"video":"testing01","hit":1,"tp":103,"fp":0,"calls":12,"first":67,"gained":5,"lost":7},{"video":"testing02","hit":1,"tp":83,"fp":0,"calls":10,"first":98,"gained":12,"lost":0},{"video":"testing03","hit":1,"tp":140,"fp":0,"calls":15,"first":2,"gained":10,"lost":0},{"video":"testing04","hit":1,"tp":148,"fp":0,"calls":15,"first":33,"gained":0,"lost":0},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":13,"first":8,"gained":1,"lost":1},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":8,"gained":0,"lost":0},{"video":"testing07","hit":1,"tp":133,"fp":5,"calls":15,"first":46,"gained":0,"lost":0},{"video":"testing08","hit":1,"tp":179,"fp":0,"calls":18,"first":2,"gained":0,"lost":0},{"video":"testing09","hit":1,"tp":99,"fp":0,"calls":10,"first":22,"gained":16,"lost":0},{"video":"testing10","hit":1,"tp":133,"fp":0,"calls":14,"first":2,"gained":4,"lost":0},{"video":"testing11","hit":1,"tp":80,"fp":0,"calls":15,"first":18,"gained":28,"lost":8},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":7,"first":null,"gained":0,"lost":0}],"shuffled":[{"video":"testing01","hit":1,"tp":103,"fp":0,"calls":12,"first":67,"gained":5,"lost":7},{"video":"testing02","hit":1,"tp":83,"fp":0,"calls":10,"first":98,"gained":12,"lost":0},{"video":"testing03","hit":1,"tp":130,"fp":0,"calls":15,"first":2,"gained":7,"lost":7},{"video":"testing04","hit":1,"tp":148,"fp":0,"calls":15,"first":33,"gained":0,"lost":0},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":13,"first":8,"gained":1,"lost":1},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":8,"gained":0,"lost":0},{"video":"testing07","hit":1,"tp":133,"fp":5,"calls":15,"first":46,"gained":0,"lost":0},{"video":"testing08","hit":1,"tp":179,"fp":0,"calls":18,"first":2,"gained":0,"lost":0},{"video":"testing09","hit":1,"tp":99,"fp":0,"calls":10,"first":22,"gained":16,"lost":0},{"video":"testing10","hit":1,"tp":133,"fp":0,"calls":14,"first":2,"gained":4,"lost":0},{"video":"testing11","hit":1,"tp":80,"fp":0,"calls":15,"first":18,"gained":28,"lost":8},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":7,"first":null,"gained":0,"lost":0}],"single":[{"video":"testing01","hit":1,"tp":103,"fp":0,"calls":12,"first":67,"gained":5,"lost":7},{"video":"testing02","hit":1,"tp":83,"fp":0,"calls":10,"first":98,"gained":12,"lost":0},{"video":"testing03","hit":1,"tp":145,"fp":4,"calls":15,"first":2,"gained":15,"lost":0},{"video":"testing04","hit":1,"tp":148,"fp":0,"calls":15,"first":33,"gained":0,"lost":0},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":13,"first":8,"gained":1,"lost":1},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":8,"gained":0,"lost":0},{"video":"testing07","hit":1,"tp":133,"fp":5,"calls":15,"first":46,"gained":0,"lost":0},{"video":"testing08","hit":1,"tp":179,"fp":0,"calls":18,"first":2,"gained":0,"lost":0},{"video":"testing09","hit":1,"tp":99,"fp":0,"calls":10,"first":22,"gained":16,"lost":0},{"video":"testing10","hit":1,"tp":133,"fp":0,"calls":14,"first":2,"gained":4,"lost":0},{"video":"testing11","hit":1,"tp":80,"fp":0,"calls":15,"first":18,"gained":30,"lost":10},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":7,"first":null,"gained":0,"lost":0}],"random":[{"video":"testing01","hit":1,"tp":113,"fp":0,"calls":12,"first":67,"gained":8,"lost":0},{"video":"testing02","hit":1,"tp":73,"fp":0,"calls":10,"first":98,"gained":8,"lost":6},{"video":"testing03","hit":1,"tp":120,"fp":0,"calls":15,"first":2,"gained":5,"lost":15},{"video":"testing04","hit":1,"tp":148,"fp":0,"calls":15,"first":33,"gained":0,"lost":0},{"video":"testing05","hit":1,"tp":120,"fp":0,"calls":13,"first":8,"gained":1,"lost":1},{"video":"testing06","hit":1,"tp":150,"fp":0,"calls":16,"first":8,"gained":0,"lost":0},{"video":"testing07","hit":1,"tp":133,"fp":5,"calls":15,"first":46,"gained":0,"lost":0},{"video":"testing08","hit":1,"tp":179,"fp":0,"calls":18,"first":2,"gained":0,"lost":0},{"video":"testing09","hit":1,"tp":89,"fp":0,"calls":10,"first":22,"gained":13,"lost":7},{"video":"testing10","hit":1,"tp":103,"fp":0,"calls":14,"first":2,"gained":2,"lost":28},{"video":"testing11","hit":1,"tp":50,"fp":0,"calls":15,"first":18,"gained":15,"lost":25},{"video":"testing12","hit":0,"tp":0,"fp":0,"calls":7,"first":null,"gained":0,"lost":0}]},"stages":[{"video":"testing01","event":120,"active_event":90,"active_normal":0,"local_event":1,"local_normal":0,"yes_event":0,"yes_normal":0,"displaced":5},{"video":"testing02","event":86,"active_event":69,"active_normal":0,"local_event":2,"local_normal":0,"yes_event":2,"yes_normal":0,"displaced":6},{"video":"testing03","event":146,"active_event":126,"active_normal":0,"local_event":4,"local_normal":0,"yes_event":2,"yes_normal":0,"displaced":3},{"video":"testing04","event":150,"active_event":137,"active_normal":0,"local_event":0,"local_normal":0,"yes_event":0,"yes_normal":0,"displaced":0},{"video":"testing05","event":129,"active_event":111,"active_normal":0,"local_event":1,"local_normal":0,"yes_event":1,"yes_normal":0,"displaced":8},{"video":"testing06","event":159,"active_event":119,"active_normal":0,"local_event":0,"local_normal":0,"yes_event":0,"yes_normal":0,"displaced":0},{"video":"testing07","event":135,"active_event":74,"active_normal":0,"local_event":0,"local_normal":0,"yes_event":0,"yes_normal":0,"displaced":0},{"video":"testing08","event":180,"active_event":166,"active_normal":0,"local_event":0,"local_normal":0,"yes_event":0,"yes_normal":0,"displaced":0},{"video":"testing09","event":120,"active_event":87,"active_normal":0,"local_event":3,"local_normal":0,"yes_event":3,"yes_normal":0,"displaced":6},{"video":"testing10","event":150,"active_event":59,"active_normal":0,"local_event":4,"local_normal":0,"yes_event":4,"yes_normal":0,"displaced":4},{"video":"testing11","event":180,"active_event":101,"active_normal":0,"local_event":9,"local_normal":0,"yes_event":7,"yes_normal":0,"displaced":7},{"video":"testing12","event":93,"active_event":28,"active_normal":0,"local_event":5,"local_normal":0,"yes_event":0,"yes_normal":0,"displaced":0}]}
+{
+  "totals": {
+    "baseline": {
+      "hit": 11,
+      "tp": 1308,
+      "fp": 5,
+      "calls": 144,
+      "gained": 0,
+      "lost": 0
+    },
+    "full": {
+      "hit": 11,
+      "tp": 1348,
+      "fp": 5,
+      "calls": 160,
+      "gained": 58,
+      "lost": 18
+    },
+    "motion_raw": {
+      "hit": 12,
+      "tp": 1298,
+      "fp": 10,
+      "calls": 0,
+      "gained": 187,
+      "lost": 197
+    },
+    "motion_judged": {
+      "hit": 11,
+      "tp": 974,
+      "fp": 6,
+      "calls": 135,
+      "gained": 101,
+      "lost": 435
+    },
+    "bypass": {
+      "hit": 12,
+      "tp": 1458,
+      "fp": 9,
+      "calls": 131,
+      "gained": 159,
+      "lost": 9
+    },
+    "ordered": {
+      "hit": 11,
+      "tp": 1368,
+      "fp": 5,
+      "calls": 160,
+      "gained": 83,
+      "lost": 23
+    },
+    "ordered_d2": {
+      "hit": 11,
+      "tp": 1362,
+      "fp": 4,
+      "calls": 160,
+      "gained": 87,
+      "lost": 33
+    },
+    "reverse": {
+      "hit": 11,
+      "tp": 1368,
+      "fp": 5,
+      "calls": 160,
+      "gained": 76,
+      "lost": 16
+    },
+    "shuffled": {
+      "hit": 11,
+      "tp": 1358,
+      "fp": 5,
+      "calls": 160,
+      "gained": 73,
+      "lost": 23
+    },
+    "single": {
+      "hit": 11,
+      "tp": 1373,
+      "fp": 9,
+      "calls": 160,
+      "gained": 83,
+      "lost": 18
+    },
+    "random": {
+      "hit": 11,
+      "tp": 1278,
+      "fp": 5,
+      "calls": 160,
+      "gained": 52,
+      "lost": 82
+    }
+  },
+  "funnel": {
+    "event": 1648,
+    "active_event": 1167,
+    "active_normal": 0,
+    "local_event": 29,
+    "local_normal": 0,
+    "yes_event": 19,
+    "yes_normal": 0,
+    "displaced": 39
+  },
+  "video12": {
+    "peak": 1.6783785820007324,
+    "peak_frame": 144,
+    "half_covered": 39,
+    "overlap": 49,
+    "half_covered_active": 20,
+    "half_covered_queried": 3,
+    "half_covered_yes": 0,
+    "requests": [
+      {
+        "frame": 128,
+        "coverage": 0.6101,
+        "yes": false,
+        "event": true
+      },
+      {
+        "frame": 138,
+        "coverage": 0.443,
+        "yes": false,
+        "event": true
+      },
+      {
+        "frame": 148,
+        "coverage": 0.8101,
+        "yes": false,
+        "event": true
+      },
+      {
+        "frame": 158,
+        "coverage": 0.6677,
+        "yes": false,
+        "event": true
+      },
+      {
+        "frame": 170,
+        "coverage": 0.0,
+        "yes": false,
+        "event": true
+      }
+    ]
+  },
+  "local_ms": [
+    76.54018327593803,
+    78.36840450763702,
+    78.94949615001678
+  ],
+  "videos": {
+    "baseline": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 105,
+        "fp": 0,
+        "calls": 11,
+        "first": 67,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 71,
+        "fp": 0,
+        "calls": 9,
+        "first": 98,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 130,
+        "fp": 0,
+        "calls": 13,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 148,
+        "fp": 0,
+        "calls": 15,
+        "first": 33,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 13,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 5,
+        "calls": 15,
+        "first": 46,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 179,
+        "fp": 0,
+        "calls": 18,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 83,
+        "fp": 0,
+        "calls": 9,
+        "first": 22,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 129,
+        "fp": 0,
+        "calls": 13,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 60,
+        "fp": 0,
+        "calls": 10,
+        "first": 18,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 2,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ],
+    "full": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 113,
+        "fp": 0,
+        "calls": 12,
+        "first": 67,
+        "gained": 8,
+        "lost": 0
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 83,
+        "fp": 0,
+        "calls": 10,
+        "first": 98,
+        "gained": 12,
+        "lost": 0
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 140,
+        "fp": 0,
+        "calls": 15,
+        "first": 2,
+        "gained": 10,
+        "lost": 0
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 148,
+        "fp": 0,
+        "calls": 15,
+        "first": 33,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 13,
+        "first": 8,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 5,
+        "calls": 15,
+        "first": 46,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 179,
+        "fp": 0,
+        "calls": 18,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 99,
+        "fp": 0,
+        "calls": 10,
+        "first": 22,
+        "gained": 16,
+        "lost": 0
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 133,
+        "fp": 0,
+        "calls": 14,
+        "first": 2,
+        "gained": 4,
+        "lost": 0
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 50,
+        "fp": 0,
+        "calls": 15,
+        "first": 18,
+        "gained": 7,
+        "lost": 17
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 7,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ],
+    "motion_raw": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 91,
+        "fp": 0,
+        "calls": 0,
+        "first": 90,
+        "gained": 8,
+        "lost": 22
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 74,
+        "fp": 0,
+        "calls": 0,
+        "first": 105,
+        "gained": 12,
+        "lost": 9
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 132,
+        "fp": 4,
+        "calls": 0,
+        "first": 15,
+        "gained": 15,
+        "lost": 13
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 136,
+        "fp": 0,
+        "calls": 0,
+        "first": 45,
+        "gained": 0,
+        "lost": 12
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 116,
+        "fp": 4,
+        "calls": 0,
+        "first": 14,
+        "gained": 2,
+        "lost": 6
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 138,
+        "fp": 2,
+        "calls": 0,
+        "first": 20,
+        "gained": 2,
+        "lost": 14
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 90,
+        "fp": 0,
+        "calls": 0,
+        "first": 73,
+        "gained": 0,
+        "lost": 43
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 167,
+        "fp": 0,
+        "calls": 0,
+        "first": 14,
+        "gained": 0,
+        "lost": 12
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 89,
+        "fp": 0,
+        "calls": 0,
+        "first": 32,
+        "gained": 16,
+        "lost": 10
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 84,
+        "fp": 0,
+        "calls": 0,
+        "first": 41,
+        "gained": 4,
+        "lost": 49
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 131,
+        "fp": 0,
+        "calls": 0,
+        "first": 21,
+        "gained": 78,
+        "lost": 7
+      },
+      {
+        "video": "testing12",
+        "hit": 1,
+        "tp": 50,
+        "fp": 0,
+        "calls": 0,
+        "first": 129,
+        "gained": 50,
+        "lost": 0
+      }
+    ],
+    "motion_judged": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 70,
+        "fp": 0,
+        "calls": 10,
+        "first": 90,
+        "gained": 6,
+        "lost": 41
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 74,
+        "fp": 0,
+        "calls": 8,
+        "first": 105,
+        "gained": 12,
+        "lost": 9
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 14,
+        "first": 15,
+        "gained": 7,
+        "lost": 17
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 66,
+        "fp": 0,
+        "calls": 14,
+        "first": 95,
+        "gained": 0,
+        "lost": 82
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 116,
+        "fp": 4,
+        "calls": 12,
+        "first": 14,
+        "gained": 2,
+        "lost": 6
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 118,
+        "fp": 2,
+        "calls": 14,
+        "first": 42,
+        "gained": 2,
+        "lost": 34
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 50,
+        "fp": 0,
+        "calls": 9,
+        "first": 93,
+        "gained": 0,
+        "lost": 83
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 117,
+        "fp": 0,
+        "calls": 17,
+        "first": 24,
+        "gained": 0,
+        "lost": 62
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 89,
+        "fp": 0,
+        "calls": 9,
+        "first": 32,
+        "gained": 16,
+        "lost": 10
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 74,
+        "fp": 0,
+        "calls": 9,
+        "first": 76,
+        "gained": 4,
+        "lost": 59
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 80,
+        "fp": 0,
+        "calls": 14,
+        "first": 35,
+        "gained": 52,
+        "lost": 32
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 5,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ],
+    "bypass": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 113,
+        "fp": 0,
+        "calls": 11,
+        "first": 67,
+        "gained": 8,
+        "lost": 0
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 83,
+        "fp": 0,
+        "calls": 8,
+        "first": 98,
+        "gained": 12,
+        "lost": 0
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 145,
+        "fp": 4,
+        "calls": 11,
+        "first": 2,
+        "gained": 15,
+        "lost": 0
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 148,
+        "fp": 0,
+        "calls": 15,
+        "first": 33,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 12,
+        "first": 8,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 5,
+        "calls": 15,
+        "first": 46,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 179,
+        "fp": 0,
+        "calls": 18,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 99,
+        "fp": 0,
+        "calls": 7,
+        "first": 22,
+        "gained": 16,
+        "lost": 0
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 133,
+        "fp": 0,
+        "calls": 10,
+        "first": 2,
+        "gained": 4,
+        "lost": 0
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 105,
+        "fp": 0,
+        "calls": 6,
+        "first": 18,
+        "gained": 53,
+        "lost": 8
+      },
+      {
+        "video": "testing12",
+        "hit": 1,
+        "tp": 50,
+        "fp": 0,
+        "calls": 2,
+        "first": 129,
+        "gained": 50,
+        "lost": 0
+      }
+    ],
+    "ordered": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 103,
+        "fp": 0,
+        "calls": 12,
+        "first": 67,
+        "gained": 5,
+        "lost": 7
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 83,
+        "fp": 0,
+        "calls": 10,
+        "first": 98,
+        "gained": 12,
+        "lost": 0
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 130,
+        "fp": 0,
+        "calls": 15,
+        "first": 2,
+        "gained": 7,
+        "lost": 7
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 148,
+        "fp": 0,
+        "calls": 15,
+        "first": 33,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 13,
+        "first": 8,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 5,
+        "calls": 15,
+        "first": 46,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 179,
+        "fp": 0,
+        "calls": 18,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 99,
+        "fp": 0,
+        "calls": 10,
+        "first": 22,
+        "gained": 16,
+        "lost": 0
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 133,
+        "fp": 0,
+        "calls": 14,
+        "first": 2,
+        "gained": 4,
+        "lost": 0
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 90,
+        "fp": 0,
+        "calls": 15,
+        "first": 18,
+        "gained": 38,
+        "lost": 8
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 7,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ],
+    "ordered_d2": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 102,
+        "fp": 0,
+        "calls": 12,
+        "first": 68,
+        "gained": 7,
+        "lost": 10
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 82,
+        "fp": 0,
+        "calls": 10,
+        "first": 99,
+        "gained": 12,
+        "lost": 1
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 130,
+        "fp": 0,
+        "calls": 15,
+        "first": 3,
+        "gained": 7,
+        "lost": 7
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 147,
+        "fp": 0,
+        "calls": 15,
+        "first": 34,
+        "gained": 0,
+        "lost": 1
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 13,
+        "first": 9,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 9,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 4,
+        "calls": 15,
+        "first": 46,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 178,
+        "fp": 0,
+        "calls": 18,
+        "first": 3,
+        "gained": 0,
+        "lost": 1
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 98,
+        "fp": 0,
+        "calls": 10,
+        "first": 23,
+        "gained": 16,
+        "lost": 1
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 132,
+        "fp": 0,
+        "calls": 14,
+        "first": 3,
+        "gained": 5,
+        "lost": 2
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 90,
+        "fp": 0,
+        "calls": 15,
+        "first": 19,
+        "gained": 37,
+        "lost": 7
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 7,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ],
+    "reverse": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 103,
+        "fp": 0,
+        "calls": 12,
+        "first": 67,
+        "gained": 5,
+        "lost": 7
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 83,
+        "fp": 0,
+        "calls": 10,
+        "first": 98,
+        "gained": 12,
+        "lost": 0
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 140,
+        "fp": 0,
+        "calls": 15,
+        "first": 2,
+        "gained": 10,
+        "lost": 0
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 148,
+        "fp": 0,
+        "calls": 15,
+        "first": 33,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 13,
+        "first": 8,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 5,
+        "calls": 15,
+        "first": 46,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 179,
+        "fp": 0,
+        "calls": 18,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 99,
+        "fp": 0,
+        "calls": 10,
+        "first": 22,
+        "gained": 16,
+        "lost": 0
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 133,
+        "fp": 0,
+        "calls": 14,
+        "first": 2,
+        "gained": 4,
+        "lost": 0
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 80,
+        "fp": 0,
+        "calls": 15,
+        "first": 18,
+        "gained": 28,
+        "lost": 8
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 7,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ],
+    "shuffled": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 103,
+        "fp": 0,
+        "calls": 12,
+        "first": 67,
+        "gained": 5,
+        "lost": 7
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 83,
+        "fp": 0,
+        "calls": 10,
+        "first": 98,
+        "gained": 12,
+        "lost": 0
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 130,
+        "fp": 0,
+        "calls": 15,
+        "first": 2,
+        "gained": 7,
+        "lost": 7
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 148,
+        "fp": 0,
+        "calls": 15,
+        "first": 33,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 13,
+        "first": 8,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 5,
+        "calls": 15,
+        "first": 46,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 179,
+        "fp": 0,
+        "calls": 18,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 99,
+        "fp": 0,
+        "calls": 10,
+        "first": 22,
+        "gained": 16,
+        "lost": 0
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 133,
+        "fp": 0,
+        "calls": 14,
+        "first": 2,
+        "gained": 4,
+        "lost": 0
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 80,
+        "fp": 0,
+        "calls": 15,
+        "first": 18,
+        "gained": 28,
+        "lost": 8
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 7,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ],
+    "single": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 103,
+        "fp": 0,
+        "calls": 12,
+        "first": 67,
+        "gained": 5,
+        "lost": 7
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 83,
+        "fp": 0,
+        "calls": 10,
+        "first": 98,
+        "gained": 12,
+        "lost": 0
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 145,
+        "fp": 4,
+        "calls": 15,
+        "first": 2,
+        "gained": 15,
+        "lost": 0
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 148,
+        "fp": 0,
+        "calls": 15,
+        "first": 33,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 13,
+        "first": 8,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 5,
+        "calls": 15,
+        "first": 46,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 179,
+        "fp": 0,
+        "calls": 18,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 99,
+        "fp": 0,
+        "calls": 10,
+        "first": 22,
+        "gained": 16,
+        "lost": 0
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 133,
+        "fp": 0,
+        "calls": 14,
+        "first": 2,
+        "gained": 4,
+        "lost": 0
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 80,
+        "fp": 0,
+        "calls": 15,
+        "first": 18,
+        "gained": 30,
+        "lost": 10
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 7,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ],
+    "random": [
+      {
+        "video": "testing01",
+        "hit": 1,
+        "tp": 113,
+        "fp": 0,
+        "calls": 12,
+        "first": 67,
+        "gained": 8,
+        "lost": 0
+      },
+      {
+        "video": "testing02",
+        "hit": 1,
+        "tp": 73,
+        "fp": 0,
+        "calls": 10,
+        "first": 98,
+        "gained": 8,
+        "lost": 6
+      },
+      {
+        "video": "testing03",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 15,
+        "first": 2,
+        "gained": 5,
+        "lost": 15
+      },
+      {
+        "video": "testing04",
+        "hit": 1,
+        "tp": 148,
+        "fp": 0,
+        "calls": 15,
+        "first": 33,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing05",
+        "hit": 1,
+        "tp": 120,
+        "fp": 0,
+        "calls": 13,
+        "first": 8,
+        "gained": 1,
+        "lost": 1
+      },
+      {
+        "video": "testing06",
+        "hit": 1,
+        "tp": 150,
+        "fp": 0,
+        "calls": 16,
+        "first": 8,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing07",
+        "hit": 1,
+        "tp": 133,
+        "fp": 5,
+        "calls": 15,
+        "first": 46,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing08",
+        "hit": 1,
+        "tp": 179,
+        "fp": 0,
+        "calls": 18,
+        "first": 2,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "video": "testing09",
+        "hit": 1,
+        "tp": 89,
+        "fp": 0,
+        "calls": 10,
+        "first": 22,
+        "gained": 13,
+        "lost": 7
+      },
+      {
+        "video": "testing10",
+        "hit": 1,
+        "tp": 103,
+        "fp": 0,
+        "calls": 14,
+        "first": 2,
+        "gained": 2,
+        "lost": 28
+      },
+      {
+        "video": "testing11",
+        "hit": 1,
+        "tp": 50,
+        "fp": 0,
+        "calls": 15,
+        "first": 18,
+        "gained": 15,
+        "lost": 25
+      },
+      {
+        "video": "testing12",
+        "hit": 0,
+        "tp": 0,
+        "fp": 0,
+        "calls": 7,
+        "first": null,
+        "gained": 0,
+        "lost": 0
+      }
+    ]
+  },
+  "stages": [
+    {
+      "video": "testing01",
+      "event": 120,
+      "active_event": 90,
+      "active_normal": 0,
+      "local_event": 1,
+      "local_normal": 0,
+      "yes_event": 0,
+      "yes_normal": 0,
+      "displaced": 5
+    },
+    {
+      "video": "testing02",
+      "event": 86,
+      "active_event": 69,
+      "active_normal": 0,
+      "local_event": 2,
+      "local_normal": 0,
+      "yes_event": 2,
+      "yes_normal": 0,
+      "displaced": 6
+    },
+    {
+      "video": "testing03",
+      "event": 146,
+      "active_event": 126,
+      "active_normal": 0,
+      "local_event": 4,
+      "local_normal": 0,
+      "yes_event": 2,
+      "yes_normal": 0,
+      "displaced": 3
+    },
+    {
+      "video": "testing04",
+      "event": 150,
+      "active_event": 137,
+      "active_normal": 0,
+      "local_event": 0,
+      "local_normal": 0,
+      "yes_event": 0,
+      "yes_normal": 0,
+      "displaced": 0
+    },
+    {
+      "video": "testing05",
+      "event": 129,
+      "active_event": 111,
+      "active_normal": 0,
+      "local_event": 1,
+      "local_normal": 0,
+      "yes_event": 1,
+      "yes_normal": 0,
+      "displaced": 8
+    },
+    {
+      "video": "testing06",
+      "event": 159,
+      "active_event": 119,
+      "active_normal": 0,
+      "local_event": 0,
+      "local_normal": 0,
+      "yes_event": 0,
+      "yes_normal": 0,
+      "displaced": 0
+    },
+    {
+      "video": "testing07",
+      "event": 135,
+      "active_event": 74,
+      "active_normal": 0,
+      "local_event": 0,
+      "local_normal": 0,
+      "yes_event": 0,
+      "yes_normal": 0,
+      "displaced": 0
+    },
+    {
+      "video": "testing08",
+      "event": 180,
+      "active_event": 166,
+      "active_normal": 0,
+      "local_event": 0,
+      "local_normal": 0,
+      "yes_event": 0,
+      "yes_normal": 0,
+      "displaced": 0
+    },
+    {
+      "video": "testing09",
+      "event": 120,
+      "active_event": 87,
+      "active_normal": 0,
+      "local_event": 3,
+      "local_normal": 0,
+      "yes_event": 3,
+      "yes_normal": 0,
+      "displaced": 6
+    },
+    {
+      "video": "testing10",
+      "event": 150,
+      "active_event": 59,
+      "active_normal": 0,
+      "local_event": 4,
+      "local_normal": 0,
+      "yes_event": 4,
+      "yes_normal": 0,
+      "displaced": 4
+    },
+    {
+      "video": "testing11",
+      "event": 180,
+      "active_event": 101,
+      "active_normal": 0,
+      "local_event": 9,
+      "local_normal": 0,
+      "yes_event": 7,
+      "yes_normal": 0,
+      "displaced": 7
+    },
+    {
+      "video": "testing12",
+      "event": 93,
+      "active_event": 28,
+      "active_normal": 0,
+      "local_event": 5,
+      "local_normal": 0,
+      "yes_event": 0,
+      "yes_normal": 0,
+      "displaced": 0
+    }
+  ]
+}
