@@ -14,5 +14,26 @@ ROWS = {
     "加入判为正常的窗口": ("results18", "d0_write_history"),
     "保持不变": ("results18", "d0_focus_history"),
 }
-def load_truth():
-    return np.concatenate([np.load(LABELS / f"Test{i:03d}_gt.npy") for i in range(1, 13)])
+
+
+def main():
+    truth = [np.load(LABELS / f"Test{i:03d}_gt.npy").astype(bool) for i in range(1, 13)]
+    y, table = np.concatenate(truth), {}
+    for name, (folder, key) in ROWS.items():
+        with np.load(HERE / folder / "predictions.npz") as data:
+            alarm = np.concatenate(
+                [data[f"testing{i:02d}_{key}"][0] for i in range(1, 13)]
+            ).astype(bool)
+        table[name] = dict(
+            recall=round(100 * float(alarm[y].mean()), 2),
+            far=round(100 * float(alarm[~y].mean()), 2),
+        )
+        print(name, table[name])
+    if len(sys.argv) > 1:
+        Path(sys.argv[1]).write_text(
+            json.dumps(table, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+
+
+if __name__ == "__main__":
+    main()
