@@ -96,3 +96,12 @@ def extract(dataset, device="cpu", threads=8, batch=16):
         )
         + "\n"
     )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("dataset", choices=["ped2", "avenue"])
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--threads", default=8, type=int)
+    parser.add_argument("--batch", default=16, type=int)
+    extract(**vars(parser.parse_args()))
