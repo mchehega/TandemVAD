@@ -142,3 +142,148 @@ def evaluate(rows, y, fast=False, *, cache_dir=Path("cache/vlm")):
             )
         )
     return result, ev, thirds, frame_score, frame_alarm
+
+
+def report(dataset, directory, kind="gt"):
+    root = Path("results") / dataset / directory
+    base = json.loads((root / "fast.json").read_text())
+    traces = {"fast": base["rows"]}
+    methods = METHODS[1:] + (
+        ["strict", "uniform_strict"] if directory.endswith("_cap") else []
+    )
+    for method in methods:
+        traces[method] = json.loads((root / (method + ".json")).read_text())
+    for name, ref in [
+        (m, m.partition("_")[2] or "fixed") for m in methods if m.startswith("uniform")
+    ]:
+        assert sum(r["called"] for r in traces[name]) == sum(
+            r["called"] for r in traces[ref]
+        )
+    y = labels(dataset, traces["fast"], kind)
+    summary, details, segments, frames, windows, sensitivity = [], [], [], {}, [], []
+    truth = np.concatenate(list(y.values())).astype(bool)
+    intervals = events(y)
+    cov = coverage_matrix(traces["fast"], intervals)
+    for m, rows in traces.items():
+        meta = dict(dataset=dataset, stream=directory, method=m)
+        metrics, ev, thirds, score, alarm = evaluate(rows, y, m == "fast")
+        if m.startswith("uniform"):
+            metrics["index_ms_per_sample"] = None
+        if m != "fast":
+            p = np.array([r["p"] if r["called"] else -1 for r in rows])
+            for threshold in (
+                0.01,
+                0.05,
+                0.15,
+                0.25,
+                0.5,
+                0.75,
+                0.9,
+            ):  # 固定调用和回写记录
+                active = p >= threshold
+                hits = int(cov[:, active].any(1).sum())
+                fp = int(((score >= threshold) & ~truth).sum())
+                sensitivity.append(
+                    dict(
+                        **meta,
+                        threshold=threshold,
+                        alarms=int(active.sum()),
+                        events=len(intervals),
+                        detected=hits,
+                        recall=rate(hits, len(intervals)),
+                        far=rate(fp, (~truth).sum()),
+                    )
+                )
+                if threshold == 0.5:
+                    assert (
+                        hits == metrics["detected"]
+                        and fp == metrics["false_alarm_frames"]
+                    )
+        summary.append(dict(**meta, **metrics))
+        details.extend(dict(**meta, **item) for item in ev)
+        segments.extend(dict(**meta, **item) for item in thirds)
+        frames[m] = score
+        frames[m + "_alarm"] = alarm.astype(int)
+        for r in rows:
+            g = y[r["clip"]]
+            if r["written"] and not r["p"] < (
+                0.01 if m == "strict" else base["policy"]["normal_gate"]
+            ):
+                raise ValueError("gate violation")
+            windows.append(
+                dict(
+                    **meta,
+                    clip=r["clip"],
+                    start=r["start"],
+                    stop=r["stop"],
+                    gt_frames=int(g[r["start"] : r["stop"]].sum()),
+                    gt_seen=int(g[r["visual"]].sum()),
+                    frames=" ".join(map(str, r["visual"])),
+                    score=float(np.mean(r["scores"])),
+                    peak_z=max(r["z"]),
+                    trigger=r["called"],
+                    p=r["p"],
+                    write=r["written"],
+                    bank=r["size"],
+                    vlm_id=r.get("vlm_id"),
+                )
+            )
+    out = root if kind == "gt" else root / "pixel_mask"
+    out.mkdir(exist_ok=True)
+    save_csv(out / "metrics.csv", summary)
+    save_csv(out / "events.csv", details)
+    save_csv(out / "thirds.csv", segments)
+    save_csv(out / "windows.csv", windows)
+    save_csv(out / "alarm_sweep.csv", sensitivity)
+    (out / "metrics.json").write_text(
+        json.dumps(summary, indent=2, allow_nan=False) + "\n"
+    )
+    with gzip.open(out / "frames.csv.gz", "wt") as file:
+        w = csv.writer(file)
+        w.writerow(["clip", "frame", "gt", *frames])
+        cursor = 0
+        for clip, truth in y.items():
+            for i, value in enumerate(truth):
+                w.writerow(
+                    [clip, i, value, *[series[cursor] for series in frames.values()]]
+                )
+                cursor += 1
+    return summary, segments
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("dataset")
+    args = parser.parse_args()
+    dataset = args.dataset
+    all_results, all_thirds = [], []
+    for name in ["test", "test_cap", "long", "long_cap", "normal", "normal_cap"]:
+        summary, segments = report(dataset, name)
+        all_results.extend(summary)
+        all_thirds.extend(segments)
+        for r in summary:
+            print(
+                name,
+                r["method"],
+                *(
+                    f"{k}={round(r[k], 4) if r[k] is not None else '-'}"
+                    for k in (
+                        "calls",
+                        "coverage",
+                        "event_recall",
+                        "auc",
+                        "ap",
+                        "far",
+                        "writes",
+                        "contaminated_writes",
+                    )
+                ),
+            )
+        if (
+            dataset == "avenue"
+            and name.startswith("test")
+            and Path("data/avenue/Test001_mask.npy").exists()
+        ):
+            report(dataset, name, "mask")
+    save_csv(Path("results") / dataset / "summary.csv", all_results)
+    save_csv(Path("results") / dataset / "time_thirds.csv", all_thirds)

@@ -48,3 +48,84 @@ def counts(calls, cov, seen):
         hits=int(cov[:, calls].any(1).sum()),
         sampled_hits=int(seen[:, calls].any(1).sum()),
     )
+
+
+def pilot(dataset, mode, policy=Policy(), tag="", scores_only=False):
+    dst = Path("results") / dataset / (mode + tag)
+    dst.mkdir(parents=True, exist_ok=True)
+    if scores_only:
+        previous = json.loads((dst / "fast.json").read_text())
+        if previous["policy"] != asdict(policy):
+            raise ValueError("the cached policy differs from the current configuration")
+        rows = previous["rows"]
+    else:
+        keys = json.loads((Path("cache") / dataset / "features.json").read_text())[
+            "clips"
+        ]
+        rows = run(dataset, keys, mode, policy)
+        (dst / "fast.json").write_text(
+            json.dumps(dict(policy=asdict(policy), rows=rows), indent=1) + "\n"
+        )
+    y = labels(dataset, rows)
+    ev = events(y)
+    cov, seen = coverage_matrix(rows, ev), coverage_matrix(rows, ev, True)
+    fire = np.array([r["called"] for r in rows])
+    assert np.array_equal(
+        fire,
+        select_windows(rows, policy.threshold, policy.consecutive, policy.cooldown),
+    )
+    points = uniform(len(rows), int(fire.sum()))
+    eq = np.array([i in points for i in range(len(rows))])
+    print(
+        dataset,
+        mode + tag,
+        "frames",
+        sum(map(len, y.values())),
+        "positives",
+        sum(int(v.sum()) for v in y.values()),
+        "windows",
+        len(rows),
+        "fixed",
+        counts(fire, cov, seen),
+        "uniform",
+        counts(eq, cov, seen),
+        flush=True,
+    )
+    grid = []
+    for m in [2, 3, 4]:
+        for cooldown in [0, 1, 2, 3, 4]:
+            for threshold in range(0, 61):
+                mask = select_windows(rows, threshold / 20, m, cooldown)
+                grid.append(
+                    dict(
+                        threshold=threshold / 20,
+                        consecutive=m,
+                        cooldown=cooldown,
+                        **counts(mask, cov, seen),
+                    )
+                )
+    with (dst / "sweep.csv").open("w") as file:
+        w = csv.DictWriter(file, fieldnames=list(grid[0]))
+        w.writeheader()
+        w.writerows(grid)
+    eligible = [r for r in grid if 0.15 <= r["rate"] <= 0.25]
+    if eligible:
+        print(
+            "exploratory upper bound in grid",
+            max(eligible, key=lambda r: (r["hits"], r["sampled_hits"], -r["calls"])),
+        )
+
+
+if __name__ == "__main__":
+    args = argparse.ArgumentParser()
+    args.add_argument("dataset")
+    args.add_argument("--modes", nargs="+", default=["test", "long", "normal"])
+    args.add_argument(
+        "--scores-only",
+        action="store_true",
+        help="sweep previously computed fast scores without models",
+    )
+    a = args.parse_args()
+    for m in a.modes:
+        pilot(a.dataset, m, scores_only=a.scores_only)
+        pilot(a.dataset, m, Policy(cooldown=4, cap=True), "_cap", a.scores_only)
