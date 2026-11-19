@@ -37,3 +37,50 @@ def all_windows(ds):
                 called=True,
                 written=False,
             )
+
+
+def infer_all(ds, variant, model):
+    if variant not in VARIANTS:
+        raise ValueError(variant)
+    history = ContextJudge(model, "history", top=None) if variant == "history" else None
+    rows = []
+    fresh, hits = model.fresh, model.hits
+    print("start", ds, variant, flush=True)
+    for row in all_windows(ds):
+        row["p"] = history(ds, row, None) if history else model(ds, row)
+        rows.append(row)
+    assert (model.fresh - fresh) + (model.hits - hits) == len(rows)
+    dest = OUT / ds
+    dest.mkdir(exist_ok=True, parents=True)
+    target = dest / (variant + ".json")
+    if model.cache_only and target.exists():
+        if json.loads(target.read_text()) != rows:
+            raise ValueError(f"cached replay differs from {target}")
+    else:
+        save(dest, variant, rows)
+    print(
+        "done",
+        ds,
+        variant,
+        "windows",
+        len(rows),
+        "new",
+        model.fresh - fresh,
+        "cached",
+        model.hits - hits,
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--datasets", nargs="+", choices=SCENES, default=SCENES)
+    parser.add_argument("--variants", nargs="+", choices=VARIANTS, default=VARIANTS)
+    parser.add_argument("--cache-only", action="store_true")
+    parser.add_argument("--compact", action="store_true")
+    args = parser.parse_args()
+    model = Judge(cache_only=args.cache_only, compact=args.compact)
+    for variant in args.variants:
+        for ds in args.datasets:
+            infer_all(ds, variant, model)
+    print("totals", model.fresh, "new", model.hits, "cached", flush=True)
