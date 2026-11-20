@@ -1,1 +1,86 @@
-{"meta":{"dataset":"ped2","clip":"Test006","visual":[80,85,90,95],"variant":"history","model":"f7976b6cbb7bdcbb5b26e139a4f48474a15c7fdf38baa8a7a2e1cfae9252dfd9","precision":"bf16","reference":{"clip":"Train001","visual":[0,25,50,75]},"content":[{"type":"text","text":"Historical NORMAL examples from this camera. Use these only as reference. "},{"type":"image"},{"type":"text","text":"CURRENT surveillance frames. "},{"type":"image"},{"type":"text","text":"Each grid is in time order from top left to bottom right. Inspect the entire current scene, including small distant objects. Compare current behavior and objects with the historical normal examples. This path is for pedestrians only. People walking are normal. A bicycle, skateboard, skates, cart, or motor vehicle traveling on the path is abnormal. Is there a visible abnormal event in any CURRENT panel? Answer with exactly Yes or No."}],"images":{"history":{"size":[576,384],"sha256":"cf00dd8bf6cba64b17c0dddc8bb65be13269bb9e3b3868b278a4336d08070327"},"current":{"size":[720,480],"sha256":"4796567f15163721e4caf3dd839a45e11f37dceaa713037d4d78403f2357962d"}}},"p":0.9999251365661621,"ids":[9454,2753],"logits":[50.25,40.75],"ms":336.95450611412525,"prep_ms":4.64432081207633,"grid_thw":[[1,24,36],[1,30,44]],"input_tokens":664,"compact":false,"gpu":"NVIDIA A40"}
+{
+  "meta": {
+    "dataset": "ped2",
+    "clip": "Test006",
+    "visual": [
+      80,
+      85,
+      90,
+      95
+    ],
+    "variant": "history",
+    "model": "f7976b6cbb7bdcbb5b26e139a4f48474a15c7fdf38baa8a7a2e1cfae9252dfd9",
+    "precision": "bf16",
+    "reference": {
+      "clip": "Train001",
+      "visual": [
+        0,
+        25,
+        50,
+        75
+      ]
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Historical NORMAL examples from this camera. Use these only as reference. "
+      },
+      {
+        "type": "image"
+      },
+      {
+        "type": "text",
+        "text": "CURRENT surveillance frames. "
+      },
+      {
+        "type": "image"
+      },
+      {
+        "type": "text",
+        "text": "Each grid is in time order from top left to bottom right. Inspect the entire current scene, including small distant objects. Compare current behavior and objects with the historical normal examples. This path is for pedestrians only. People walking are normal. A bicycle, skateboard, skates, cart, or motor vehicle traveling on the path is abnormal. Is there a visible abnormal event in any CURRENT panel? Answer with exactly Yes or No."
+      }
+    ],
+    "images": {
+      "history": {
+        "size": [
+          576,
+          384
+        ],
+        "sha256": "cf00dd8bf6cba64b17c0dddc8bb65be13269bb9e3b3868b278a4336d08070327"
+      },
+      "current": {
+        "size": [
+          720,
+          480
+        ],
+        "sha256": "4796567f15163721e4caf3dd839a45e11f37dceaa713037d4d78403f2357962d"
+      }
+    }
+  },
+  "p": 0.9999251365661621,
+  "ids": [
+    9454,
+    2753
+  ],
+  "logits": [
+    50.25,
+    40.75
+  ],
+  "ms": 336.95450611412525,
+  "prep_ms": 4.64432081207633,
+  "grid_thw": [
+    [
+      1,
+      24,
+      36
+    ],
+    [
+      1,
+      30,
+      44
+    ]
+  ],
+  "input_tokens": 664,
+  "compact": false,
+  "gpu": "NVIDIA A40"
+}
