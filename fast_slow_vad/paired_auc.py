@@ -25,3 +25,33 @@ def auc_draws(scores, truth, counts):
     )
     valid = denom > 0
     return np.einsum("ij,ij->i", counts @ wins, counts)[valid] / denom[valid]
+
+
+def paired(ds, truth, arrays, metrics):
+    n = len(truth)
+    draws = np.random.default_rng(20261222).multinomial(n, np.full(n, 1 / n), size=2000)
+    counts = np.vstack([np.ones(n, int), draws])
+    out = []
+    for metric in ("front", "fused"):
+        auc = {m: auc_draws(x[metric], truth, counts) for m, x in arrays.items()}
+        for name, stats in auc.items():
+            np.testing.assert_allclose(
+                stats[0], metrics[name][metric + "_auc"], atol=1e-12
+            )
+        for ours in ("r4_joint", "r6_decoupled"):
+            for ref in ("street_fg", "anomalydino", "previous"):
+                delta = auc[ours] - auc[ref]
+                lo, hi = np.quantile(delta[1:], [0.025, 0.975])
+                out.append(
+                    dict(
+                        dataset=ds,
+                        metric=metric,
+                        method=ours,
+                        reference=ref,
+                        delta_auc=delta[0],
+                        lo=lo,
+                        hi=hi,
+                        valid=len(delta) - 1,
+                    )
+                )
+    return out
