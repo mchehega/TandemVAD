@@ -87,3 +87,41 @@ def scores(ds, split):
 
 def pool(rows, name):
     return np.array([np.max(r[name]) for r in rows])
+
+
+def choose(values, clips, calibration, budget):
+    n = len(values)
+    if len(clips) != n or not 0 <= budget <= n or not len(calibration):
+        raise ValueError("invalid stream or budget")
+    prior = list(calibration[-16:])
+    mask = np.zeros(n, bool)
+    used, last = 0, -10
+    for i, (v, clip) in enumerate(zip(values, clips, strict=True)):
+        if not np.isfinite(v):
+            raise ValueError("invalid observation")
+        if i and clips[i - 1] != clip:
+            last = -10
+        debt = (i + 1) * budget / n - used  # 超支时调低后续调用率
+        tail = np.mean(np.asarray(prior) >= v)
+        rate = min(1.0, budget / n * np.exp(np.clip(0.7 * debt, -5, 5)))
+        eligible = i - last >= 4 and debt > -1 and tail < rate
+        if used < budget and (eligible or budget - used == n - i):
+            mask[i], last = True, i
+            used += 1
+        prior = prior[-39:] + [v]
+    assert used == budget
+    return mask
+
+
+def route(cal, rows, name, budget):
+    return choose(pool(rows, name), [r["clip"] for r in rows], pool(cal, name), budget)
+
+
+def fast_decisions(cal, rows, name):
+    threshold = float(
+        np.quantile(np.concatenate([r[name] for r in cal]), 0.99, method="higher")
+    )
+    flags = np.array(
+        [np.count_nonzero(r[name] > threshold) > len(r[name]) / 2 for r in rows]
+    )
+    return threshold, flags
