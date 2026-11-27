@@ -150,3 +150,89 @@ def detail(meta, trace, truth, cal, rows, name, tokens):
         for w in windows:
             w.update(fast_alarm=None, fallback_alarm=None)
     return stats, [dict(**meta, **item) for item in ev], windows, modes, dense
+
+
+def compare(ds, split, kind="gt"):
+    cal, rows = scores(ds, split)
+    total, n = BUDGET[ds]
+    budget = round(len(rows) * total / n)
+    masks = {k: route(cal, rows, k, budget) for k in BASELINES + ROUNDS}
+    masks["previous"] = np.array([r["original"] for r in rows])
+    masks["r6_decoupled"] = masks["previous"]
+    indices = uniform(len(rows), budget)
+    masks["uniform"] = np.array([i in indices for i in range(len(rows))])
+    full, tokens = history(ds, rows, split)
+    y = labels(ds, rows, kind)
+    metrics, details, windows, modes = [], [], [], []
+    arrays = {}
+    for method, mask in masks.items():
+        meta = dict(dataset=ds, split=split, labels=kind, method=method)
+        name = {
+            "previous": "r1_route",
+            "r6_decoupled": "r4_joint",
+            "uniform": None,
+        }.get(method, method)
+        trace = subset(full, set(np.flatnonzero(mask)))
+        stat, ev, win, alarms, dense = detail(meta, trace, y, cal, rows, name, tokens)
+        if dense:
+            arrays[method] = dense
+        if method not in ("previous", "r6_decoupled") or split == "test":
+            assert stat["calls"] == budget
+        metrics.append(stat)
+        details.extend(ev)
+        windows.extend(win)
+        modes.extend(alarms)
+        print(
+            ds,
+            split,
+            kind,
+            method,
+            stat["calls"],
+            "calls",
+            stat["covered"],
+            "covered",
+            stat["detected"],
+            "/",
+            stat["events"],
+            "timely",
+            stat["detected_in_time"],
+            "FP",
+            stat["false_alarm_frames"],
+            f"FAR {stat['far']:.2%}",
+            "AUC/front,fused",
+            round(stat["front_auc"] or 0, 4),
+            round(stat["fused_auc"] or 0, 4),
+            flush=True,
+        )
+    ci = []
+    if split == "test" and kind == "gt":
+        ci = paired(ds, y, arrays, {s["method"]: s for s in metrics})
+        np.savez_compressed(
+            ROOT / ds / "frame_scores.npz",
+            **{f"{k}_{m}": v for k, a in arrays.items() for m, v in a.items()},
+            gt=np.concatenate(list(y.values())),
+            clips=list(y),
+            lengths=list(map(len, y.values())),
+        )
+    return metrics, details, windows, modes, ci
+
+
+def report(dev=False):
+    results = [[], [], [], [], []]
+    for ds in BUDGET:
+        for split in ["dev"] if dev else ["dev", "check", "test", "control"]:
+            for kind in (
+                ["gt", "mask"] if ds == "avenue" and split == "test" else ["gt"]
+            ):
+                for table, new in zip(results, compare(ds, split, kind), strict=True):
+                    table.extend(new)
+    for rows, name in zip(
+        results, ("summary", "events", "windows", "modes", "paired_auc"), strict=True
+    ):
+        save_csv(ROOT / (("dev_" if dev else "") + name + ".csv"), rows)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dev", action="store_true")
+    report(**vars(parser.parse_args()))
