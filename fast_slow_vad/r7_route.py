@@ -1,0 +1,103 @@
+from dataclasses import dataclass
+from math import isfinite
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class Policy:
+    pool: str
+    motion: float
+    cooldown: int
+    gain: float
+
+
+def features(row):
+    x = row["r4_joint"]
+    return [
+        max(x),
+        np.mean(x),
+        np.partition(x, -2)[-2],
+        max(row["change"]),
+        max(row["r1_route"]),
+    ]
+
+
+class Scale:
+    def __init__(self, normal):
+        ref = np.array([features(r) for r in normal], float)
+        self.center, self.high = np.quantile(ref, [0.5, 0.95], axis=0)
+        if not np.isfinite(ref).all() or np.any(self.high <= self.center):
+            raise ValueError("invalid calibration")
+
+    def __call__(self, row):
+        feat = np.array(features(row))
+        z = (feat - self.center) / (self.high - self.center)
+        if not np.isfinite(z).all():
+            raise ValueError("invalid score")
+        return z
+
+
+def priority(z, cfg):
+    appearance = z[{"peak": 0, "mean": 1, "second": 2, "original": 4}[cfg.pool]]
+    return float((1 - cfg.motion) * appearance + cfg.motion * z[3])
+
+
+class Gate:
+    def __init__(self, policy, n, budget):
+        if not 0 <= budget <= n or n < 1 or policy.cooldown < 0 or policy.gain < 0:
+            raise ValueError("invalid budget or policy")
+        self.cfg = policy
+        self.n, self.budget = n, budget
+        self.used = self.i = 0
+        self.prev_clip = None
+        self.wait = 0
+        self.prev = -float("inf")
+
+    def step(self, clip, score):
+        if self.i >= self.n or not isfinite(score):
+            raise ValueError("invalid score or stream length")
+        if clip != self.prev_clip:
+            self.wait = 0
+            self.prev = -float("inf")
+            self.prev_clip = clip
+        excess = self.used - self.i * self.budget / self.n
+        cut = 1 + self.cfg.gain * excess
+        ready = not self.wait or (self.prev < 0.5 and score >= 1.0)
+        must = self.budget - self.used == self.n - self.i
+        fire = self.used < self.budget and (must or (ready and score >= cut))
+        if fire:
+            self.used += 1
+            self.wait = self.cfg.cooldown
+        else:
+            self.wait = max(0, self.wait - 1)
+        self.prev = score
+        self.i += 1
+        return fire, cut, must, ready
+
+
+def route(policy, normal, stream, budget):
+    scale = Scale(normal)
+    gate = Gate(policy, len(stream), budget)
+    records = []
+    for row in stream:
+        z = scale(row)
+        score = priority(z, policy)
+        fire, cut, must, ready = gate.step(row["clip"], score)
+        records.append(
+            dict(
+                clip=row["clip"],
+                start=row["start"],
+                stop=row["stop"],
+                score=score,
+                cut=cut,
+                ready=bool(ready),
+                forced=bool(must),
+                called=bool(fire),
+            )
+        )
+    assert gate.used == budget
+    return records
+
+
+MOTION = Policy("original", 0.75, 3, 0.25)
