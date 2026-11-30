@@ -90,3 +90,46 @@ def head_batch(model, frames, prompt):
     if not np.isfinite(heads).all():
         raise ValueError("invalid attention features")
     return heads, inputs.attention_mask.sum(dim=1).cpu().numpy()
+
+
+def extract_heads(batch):
+    model = load_qwen()
+    for ds in DS:
+        root = CACHE / ds
+        root.mkdir(exist_ok=True, parents=True)
+        for key, rows, rgb, source in clips(ds):
+            out = root / (key + "_heads.npz")
+            inputs = [rgb[selected(r["a"], r["b"])] for r in rows]
+            meta = dict(
+                source=source,
+                model=model.model_key,
+                prompts=PROMPTS,
+                visual=[r["visual"] for r in rows],
+            )
+            signature = hashlib.sha256(
+                json.dumps(meta, sort_keys=True).encode()
+            ).hexdigest()
+            if out.is_file():
+                with np.load(out) as arr:
+                    if str(arr["signature"]) == signature:
+                        continue
+            result = {}
+            for name, prompt in PROMPTS.items():
+                xs, tokens = zip(
+                    *(
+                        head_batch(model, inputs[i : i + batch], prompt)
+                        for i in range(0, len(inputs), batch)
+                    )
+                )
+                result[name] = np.concatenate(xs)
+                result[name + "_tokens"] = np.concatenate(tokens)
+            tmp = out.with_suffix(".tmp.npz")
+            np.savez(tmp, **result, signature=signature, meta=json.dumps(meta))
+            tmp.replace(out)
+            print(ds, key, len(rows), result["coarse"].shape, "windows", flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--batch", type=int, default=4)
+    extract_heads(**vars(parser.parse_args()))

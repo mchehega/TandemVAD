@@ -52,3 +52,33 @@ def part(i):
     path = ROOT / f"part{i:03d}"
     get("pytorch_model.bin", path, stop - start, ["--range", f"{start}-{stop - 1}"])
     return path
+
+
+if __name__ == "__main__":
+    ROOT.mkdir(exist_ok=True, parents=True)
+    for name, size in [
+        ("config.json", 4186),
+        ("merges.txt", 524657),
+        ("preprocessor_config.json", 316),
+        ("vocab.json", 862328),
+        ("tokenizer_config.json", 592),
+        ("special_tokens_map.json", 389),
+    ]:
+        get(name, ROOT / name, size)
+    target = ROOT / "pytorch_model.bin"
+    if not target.exists() or target.stat().st_size != N:
+        with ThreadPoolExecutor(6) as workers, (ROOT / "assembled.tmp").open("wb") as f:
+            for p in workers.map(part, range((N + CHUNK - 1) // CHUNK)):
+                f.write(p.read_bytes())
+        if hashlib.sha256((ROOT / "assembled.tmp").read_bytes()).hexdigest() != SHA:
+            raise RuntimeError("checksum mismatch")
+        (ROOT / "assembled.tmp").replace(target)
+    if hashlib.sha256(target.read_bytes()).hexdigest() != SHA:
+        raise RuntimeError("checksum mismatch")
+    with target.open("rb") as checkpoint:
+        for i in range((N + CHUNK - 1) // CHUNK):
+            block = checkpoint.read(CHUNK)
+            tmp = ROOT / f"part{i:03d}"
+            if tmp.is_file() and not tmp.is_symlink() and tmp.read_bytes() == block:
+                tmp.unlink()
+    print(target, SHA, flush=True)
