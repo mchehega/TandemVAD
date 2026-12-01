@@ -7,3 +7,5 @@
 我们先在 Ped2 上比较了正常参考图和运动报警。[参考图实验](design_ablation/loop18_report.md) 和 [运动实验](design_ablation/loop20_report.md) 记录了这两组结果。
 
 [视觉前端](fast_slow_vad/fast.py) 对比同一位置的图块，连续多帧偏离正常画面时选出候选片段。复核时给模型提供同一机位的正常参考图。
+
+[调度器](fast_slow_vad/r7_route.py) 优先保留证据强的候选片段。证据弱时，先把这次调用留给后面运动更明显的片段。
