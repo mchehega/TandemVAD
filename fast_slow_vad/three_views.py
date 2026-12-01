@@ -86,3 +86,104 @@ def temporal_grid(patches, indices):
         .permute(0, 3, 1, 4, 2, 5)
         .reshape(-1, 3, 224, 224)
     )
+
+
+def window(model, proc, frames, words, ensemble):
+    pix = proc(
+        images=[Image.fromarray(img) for img in frames], return_tensors="pt"
+    ).pixel_values
+    whole = F.normalize(
+        model.get_image_features(pixel_values=pix.to("cuda", dtype=model.dtype)).float()
+    )
+    keys = (whole @ words.T).argmax(dim=0)  # 各词独立选取关键帧
+    crops = crop_batch(frames)
+    enc = model.get_image_features(pixel_values=crops.flatten(0, 1).to(model.dtype))
+    patches = F.normalize(enc.float()).view(4, 35, -1)
+    mask = spatial_maps(patches @ ensemble.T, keys)
+    best = (patches @ words.T).flatten(0, 1).argmax(dim=0) % 35
+    grid = temporal_grid(crops, best)
+    rgb = (
+        torch.from_numpy(np.stack([cv2.resize(f, (224, 224)) for f in frames]))
+        .to("cuda")
+        .permute(0, 3, 1, 2)
+    )
+    views = (
+        torch.stack([mask * rgb[keys], 255 * grid], dim=1)
+        .permute(0, 1, 3, 4, 2)
+        .clamp(0, 255)
+        .byte()
+    )
+    return keys.cpu().numpy(), best.cpu().numpy(), views.cpu().numpy()
+
+
+@torch.inference_mode()
+def generate():
+    torch.set_num_threads(2)
+    cv2.setNumThreads(1)
+    if hashlib.sha256((ROOT / "pytorch_model.bin").read_bytes()).hexdigest() != SHA:
+        raise ValueError("CLIP weights do not match")
+    model = (
+        CLIPModel.from_pretrained(ROOT, local_files_only=True, weights_only=True)
+        .eval()
+        .half()
+        .cuda()
+    )
+    proc = CLIPProcessor.from_pretrained(ROOT, local_files_only=True, use_fast=False)
+    for ds in DS:
+        labels = WORDS[ds]
+
+        def encode(names):
+            batch = proc(text=names, padding=True, return_tensors="pt").to("cuda")
+            return model.get_text_features(**batch).float()
+
+        words = F.normalize(encode(labels))
+        ensemble = F.normalize(
+            encode([t.format(w) for w in labels for t in TEMPLATES])
+            .view(len(words), len(TEMPLATES), -1)
+            .mean(1)
+        )
+        root = CACHE / ds
+        root.mkdir(exist_ok=True, parents=True)
+        for key, rows, rgb, source in clips(ds):
+            out = root / (key + "_views.npz")
+            meta = dict(
+                source=source,
+                weights=SHA,
+                templates=TEMPLATES,
+                words=labels,
+                scales=SCALES,
+                visual=[r["visual"] for r in rows],
+            )
+            signature = hashlib.sha256(
+                json.dumps(meta, sort_keys=True).encode()
+            ).hexdigest()
+            if out.exists():
+                with np.load(out) as f:
+                    if str(f["signature"]) == signature:
+                        continue
+            keys, patches, views = map(
+                np.stack,
+                zip(
+                    *(
+                        window(
+                            model, proc, rgb[selected(r["a"], r["b"])], words, ensemble
+                        )
+                        for r in rows
+                    )
+                ),
+            )
+            tmp = out.with_suffix(".tmp.npz")
+            np.savez(
+                tmp,
+                keys=keys,
+                patches=patches,
+                views=views,
+                signature=signature,
+                meta=json.dumps(meta),
+            )
+            tmp.replace(out)
+            print(ds, key, views.shape, flush=True)
+
+
+if __name__ == "__main__":
+    generate()
