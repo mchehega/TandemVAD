@@ -23,3 +23,19 @@ class ViewTests(unittest.TestCase):
         self.assertTrue(torch.isfinite(maps).all())
         self.assertAlmostEqual(float(maps[0, 0, 0, 0]), 1.0)
         self.assertAlmostEqual(float(maps[1, 0, -1, -1]), 1.0)
+
+    def test_greedy_decimal_output(self):
+        import torch
+
+        from three_any import Decimal
+
+        class Tok:
+            def encode(self, t, **kwargs):
+                return ["0123456789.".index(t)]
+
+        grammar = Decimal(Tok(), 1)
+        scores = torch.arange(12.0).expand(2, -1)
+        ids = torch.tensor([[11, 1, 10], [11, 0, 10]])
+        self.assertEqual(grammar(ids[:, :1], scores).argmax(1).tolist(), [1, 1])
+        self.assertEqual(grammar(ids[:, :2], scores).argmax(1).tolist(), [10, 10])
+        self.assertEqual(grammar(ids, scores).argmax(1).tolist(), [0, 9])
