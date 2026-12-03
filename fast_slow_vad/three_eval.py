@@ -160,8 +160,8 @@ def reference_scores(ds, rows, truth):
     with np.load(base / "frame_scores.npz") as z:
         np.testing.assert_array_equal(z["gt"], np.concatenate(list(truth.values())))
         np.testing.assert_array_equal(z["clips"], list(truth))
-        np.testing.assert_allclose(z["anomalydino_front"], dino, rtol=0, atol=1e-7)
-        np.testing.assert_allclose(z["r6_decoupled_fused"], joint, rtol=0, atol=1e-7)
+        np.testing.assert_array_equal(z["anomalydino_front"], dino)
+        np.testing.assert_allclose(z["r6_decoupled_fused"], joint, rtol=1e-6, atol=1e-9)
         return (
             z["anomalydino_front"],
             np.array(alarms),
@@ -203,3 +203,192 @@ def bootstrap(ds, truth, values):
             hi=hi,
             valid=len(delta) - 1,
         )
+
+
+def evaluate(ds):
+    dest = OUT / ds
+    rows, h, ht, model, setup = audit_probe(dest, ds)
+    truth = labels(ds, rows)
+    gt = np.concatenate(list(truth.values())).astype(bool)
+    lengths = [r["stop"] - r["start"] for r in rows]
+    window_counts = []
+    for clip, group in groupby(rows, key=lambda r: r["clip"]):
+        block = list(group)
+        assert [r["start"] for r in block] + [len(truth[clip])] == [0] + [
+            r["stop"] for r in block
+        ]
+        window_counts.append(len(block))
+    assert (len(rows), len(gt)) == {"ped2": (99, 2010), "avenue": (303, 15324)}[ds]
+    a, at = any_scores(dest, rows, model)
+    d, da, r, ra, rt, threshold = reference_scores(ds, rows, truth)
+    values = dict(
+        anomalydino=d,
+        anyanomaly=np.repeat(a, lengths),
+        headhunt=np.repeat(h, lengths),
+        r6=r,
+    )
+    alarm = dict(anomalydino=da, anyanomaly=a >= 0.5, headhunt=h > 0.65, r6=ra)
+    tokens = dict(anomalydino=np.zeros_like(rt), anyanomaly=at, headhunt=ht, r6=rt)
+    ev = events(truth)
+    overlap = coverage_matrix(rows, ev)
+    timely = overlap & np.array(
+        [[r["stop"] <= stop for r in rows] for _, _, stop in ev]
+    )
+    summary = []
+    window_records = [
+        dict(
+            dataset=ds,
+            clip=r["clip"],
+            start=r["start"],
+            stop=r["stop"],
+            abnormal_frames=int(truth[r["clip"]][r["start"] : r["stop"]].sum()),
+        )
+        for r in rows
+    ]
+    event_records = [dict(dataset=ds, clip=c, start=x, stop=y) for c, x, y in ev]
+    for m in METHODS:
+        x = values[m]
+        means = (
+            window_means(x, lengths)
+            if m in ("anomalydino", "r6")
+            else (a if m == "anyanomaly" else h)
+        )
+        same = stats(gt, np.repeat(means, lengths))
+        fired = alarm[m]
+        frame = np.repeat(fired, lengths)
+        calls = (tokens[m] > 0).astype(int) * (15 if m == "anyanomaly" else 1)
+        hits = overlap[:, fired].any(1)
+        active = timely[:, fired].any(1)
+        rec = dict(
+            dataset=ds,
+            method=m,
+            frames=len(gt),
+            positive=int(gt.sum()),
+            windows=len(rows),
+            **stats(gt, x),
+            window_mean_auc=same["auc"],
+            window_mean_ap=same["ap"],
+            vlm_windows=int((calls > 0).sum()),
+            queries=int(calls.sum()),
+            input_tokens=int(tokens[m].sum()),
+            generated_tokens=int(3 * calls.sum()) if m == "anyanomaly" else 0,
+            alarms=int(fired.sum()),
+            detected=int(hits.sum()),
+            events=len(ev),
+            timely=int(active.sum()),
+            fp=int(frame[~gt].sum()),
+            normal=int((~gt).sum()),
+            far=frame[~gt].mean(),
+            frame_recall=frame[gt].mean(),
+        )
+        summary.append(rec)
+        print(
+            ds,
+            m,
+            round(rec["auc"], 6),
+            round(rec["ap"], 6),
+            rec["detected"],
+            rec["far"],
+            rec["queries"],
+            flush=True,
+        )
+        for i, row in enumerate(window_records):
+            row[m + "_mean"] = means[i]
+            row[m + "_alarm"] = int(fired[i])
+            row[m + "_queries"] = calls[i]
+        for i, row in enumerate(event_records):
+            row[m + "_hit"] = int(hits[i])
+            row[m + "_timely"] = int(active[i])
+    for i, row in enumerate(event_records):
+        row["r6_sent_for_review"] = int(overlap[i, rt > 0].any())
+        row["only_any_vs_r6"] = int(row["anyanomaly_hit"] and not row["r6_hit"])
+    smoothed_a = by_clip(
+        values["anyanomaly"],
+        list(map(len, truth.values())),
+        lambda v: gaussian_filter1d(v, sigma=15),
+    )
+    smoothed_h = np.repeat(by_clip(h, window_counts, head_smooth), lengths)
+    aux = []
+    for name, x in (("anyanomaly_smooth", smoothed_a), ("headhunt_smooth", smoothed_h)):
+        aux.append(
+            dict(
+                dataset=ds,
+                variant=name,
+                clips=len(truth),
+                frames=len(gt),
+                **stats(gt, x),
+            )
+        )
+    calibration = [dict(dataset=ds, variant="cross", **setup)]
+    within = {}
+    for fold in (0, 1):
+        subset, p, _, key, fit = audit_probe(dest / f"held_out_{fold}", ds, fold)
+        assert model == key
+        calibration.append(dict(dataset=ds, variant=f"held_out_{fold}", **fit))
+        y = labels(ds, subset)
+        pred = np.repeat(p, [r["stop"] - r["start"] for r in subset])
+        aux.append(
+            dict(
+                dataset=ds,
+                variant=f"headhunt_held_out_{fold}",
+                clips=len(y),
+                frames=len(pred),
+                **stats(np.concatenate(list(y.values())), pred),
+            )
+        )
+        mask = np.repeat([c in y for c in truth], list(map(len, truth.values())))
+        np.testing.assert_array_equal(gt[mask], np.concatenate(list(y.values())))
+        aux.append(
+            dict(
+                dataset=ds,
+                variant=f"r6_held_out_{fold}",
+                clips=len(y),
+                frames=len(pred),
+                **stats(gt[mask], values["r6"][mask]),
+            )
+        )
+        for w, score in zip(subset, p, strict=True):
+            k = (w["clip"], w["start"])
+            assert k not in within
+            within[k] = (w, score)
+    assert len(within) == len(rows)
+    assert all(within[r["clip"], r["start"]][0] == r for r in rows)
+    pooled = np.repeat([within[r["clip"], r["start"]][1] for r in rows], lengths)
+    aux.append(
+        dict(
+            dataset=ds,
+            variant="headhunt_within_pooled",
+            clips=len(truth),
+            frames=len(gt),
+            **stats(gt, pooled),
+        )
+    )
+    np.savez_compressed(
+        dest / "scores.npz",
+        gt=gt,
+        clips=list(truth),
+        lengths=list(map(len, truth.values())),
+        **values,
+        anomalydino_threshold=threshold,
+        anyanomaly_smooth=smoothed_a,
+        headhunt_smooth=smoothed_h,
+        headhunt_within=pooled,
+    )
+    return (
+        summary,
+        window_records,
+        event_records,
+        list(bootstrap(ds, truth, values)),
+        aux,
+        calibration,
+    )
+
+
+if __name__ == "__main__":
+    results = [evaluate(dataset) for dataset in DS]
+    for name, blocks in zip(
+        ("summary", "windows", "events", "paired_auc", "diagnostics", "calibration"),
+        zip(*results),
+        strict=True,
+    ):
+        save_csv(OUT / (name + ".csv"), [r for block in blocks for r in block])
