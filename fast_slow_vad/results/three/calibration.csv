@@ -1,0 +1,7 @@
+"dataset","variant","source","normal","anomaly","source_queries","source_input_tokens"
+"ped2","cross","avenue","190","113","606","553278"
+"ped2","held_out_0","ped2","5","42","94","36190"
+"ped2","held_out_1","ped2","10","42","104","40040"
+"avenue","cross","ped2","15","84","198","76230"
+"avenue","held_out_0","avenue","93","63","312","284856"
+"avenue","held_out_1","avenue","97","50","294","268422"
