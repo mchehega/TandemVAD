@@ -81,3 +81,77 @@ def prepare(cfg, cal, rows, z, budget):
             return Reserve(cfg, n, budget)
 
     return inputs, build
+
+
+def development(ds, policies, repeats=50):
+    cal, rows = scores(ds, "dev")
+    assert all(int(r["clip"][4:]) % 2 == 1 for r in rows)
+    full, _ = history(ds, rows, "dev")
+    gt = labels(ds, rows)
+    ev = events(gt)
+    cov = coverage_matrix(rows, ev)
+    seen = coverage_matrix(rows, ev, True)
+    ontime = cov & np.array([[r["stop"] <= stop for r in rows] for _, _, stop in ev])
+    old = np.array([r["original"] for r in rows])
+    pred = np.array([r["p"] >= 0.5 for r in full])
+    normal = np.array(
+        [int((gt[r["clip"]][r["start"] : r["stop"]] == 0).sum()) for r in rows]
+    )
+    budget = int(old.sum())
+    order_list = list(orders(rows, repeats, 731))
+    scale = Scale(cal)
+    z = [scale(r) for r in rows]
+
+    def summarize(active):
+        sent = active & pred
+        return np.array(
+            [
+                cov[:, active].any(1).sum(),
+                seen[:, active].any(1).sum(),
+                cov[:, sent].any(1).sum(),
+                ontime[:, sent].any(1).sum(),
+                normal[sent].sum() / normal.sum(),
+            ]
+        )
+
+    results = []
+    for cfg in policies:
+        inputs, build = prepare(cfg, cal, rows, z, budget)
+        metrics = []
+        for order in order_list:
+            gate = build()
+            called = np.zeros(len(rows), bool)
+            for i in order:
+                called[i] = gate.step(*inputs[i])[0]
+            assert int(called.sum()) == budget
+            metrics.append(summarize(called))
+        record = dict(dataset=ds, **asdict(cfg), budget=budget, events=len(ev))
+        for name, v in [
+            ("r6", summarize(old)),
+            ("r7", metrics[0]),
+            ("avg", np.mean(metrics[1:], axis=0)),
+        ]:
+            for metric, value in zip(
+                ("covered", "shown", "detected", "timely", "far"), v, strict=True
+            ):
+                record[name + "_" + metric] = value
+        results.append(record)
+    return results
+
+
+def sweep():
+    OUT.mkdir(exist_ok=True, parents=True)
+    for stage, configs in candidates().items():
+        tables = [development(ds, configs) for ds in BUDGET]
+        save_csv(OUT / (stage + ".csv"), sum(tables, []))
+        merits = [
+            sum(r["avg_detected"] for r in pair) for pair in zip(*tables, strict=True)
+        ]
+        best = configs[int(np.argmax(merits))]
+        print(stage, best, max(merits))
+        if stage != "joint_only":
+            assert best == {"development": MOTION, "reserve_dev": RESERVE}[stage]
+
+
+if __name__ == "__main__":
+    sweep()
