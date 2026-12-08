@@ -90,8 +90,8 @@ def order_check(ds, rows, full, truth, decisions, budget):
 def verify_replay(ds, rows, results, decision):
     original = json.loads((ROOT / ds / "pruned.json").read_text())["rows"]
     with np.load(ROOT / ds / "frame_scores.npz") as ref:
-        np.testing.assert_allclose(
-            ref["r6_decoupled_fused"], results["r6"][3]["fused"], rtol=0, atol=1e-7
+        np.testing.assert_array_equal(
+            ref["r6_decoupled_fused"], results["r6"][3]["fused"]
         )
     stream = json.loads((OUT / f"{ds}_replay.json").read_text())["rows"]
     fused = []
@@ -108,3 +108,136 @@ def verify_replay(ds, rows, results, decision):
         np.testing.assert_allclose(new["r4_joint"], row["r4_joint"], atol=1e-6)
         fused.extend(np.repeat(new["fused"], np.diff(row["indices"] + [row["stop"]])))
     np.testing.assert_allclose(results["r7"][3]["fused"], fused, atol=1e-6)
+
+
+def run(ds, split, kind="gt"):
+    cal, rows = scores(ds, split)
+    prev = np.array([r["original"] for r in rows])
+    budget = int(prev.sum())
+    if split == "test":
+        assert (budget, len(rows)) == BUDGET[ds]
+    decision = route(MOTION, cal, rows, budget)
+    nxt = np.array([e["called"] for e in decision])
+    reserve = reserve_route(RESERVE, cal, rows, budget)
+    cons = np.array([e["called"] for e in reserve])
+    full, tokens = history(ds, rows, split)  # 选窗后才读取模型回答
+    truth = labels(ds, rows, kind)
+    results = {}
+    for m, mask in [("r6", prev), ("motion", nxt), ("r7", cons)]:
+        trace = subset(full, set(np.flatnonzero(mask)))
+        stats, ev, windows, _, dense = detail(
+            dict(dataset=ds, split=split, labels=kind, method=m),
+            trace,
+            truth,
+            cal,
+            rows,
+            "r4_joint",
+            tokens,
+        )
+        assert stats["calls"] == budget and stats["writes"] == 0
+        stats["replaced"] = int((prev & ~mask).sum())
+        stats["deadline_calls"] = {
+            "r6": 0,
+            "motion": sum(x["forced"] for x in decision),
+            "r7": sum(x["reason"] == "deadline" for x in reserve),
+        }[m]
+        stats["delta_events"] = (
+            stats["detected"] - results["r6"][0]["detected"] if m != "r6" else 0
+        )
+        print(
+            ds,
+            split,
+            kind,
+            m,
+            *(
+                stats[k]
+                for k in [
+                    "calls",
+                    "covered",
+                    "shown",
+                    "detected",
+                    "events",
+                    "detected_in_time",
+                    "false_alarm_frames",
+                ]
+            ),
+            *(
+                round(stats[k], 5) if stats[k] is not None else "-"
+                for k in ["far", "fused_auc", "fused_ap", "frame_recall"]
+            ),
+            flush=True,
+        )
+        results[m] = (stats, ev, windows, dense)
+    assert len({s["tokens"] for s, _, _, _ in results.values()}) == 1
+    summary = [v[0] for v in results.values()]
+    if split != "test" or kind != "gt":
+        return summary, [], [], [], []
+    verify_replay(ds, rows, results, reserve)
+    with Path("results/three/events.csv").open() as f:
+        prior = [r for r in csv.DictReader(f) if r["dataset"] == ds]
+    events = []
+    for base, *variants in zip(prior, *(v[1] for v in results.values()), strict=True):
+        item = dict(
+            dataset=ds,
+            clip=base["clip"],
+            start=int(base["start"]),
+            stop=int(base["stop"]),
+            anyanomaly=int(base["anyanomaly_hit"]),
+            only_any_vs_r6=int(base["only_any_vs_r6"]),
+        )
+        for m, e in zip(results, variants, strict=True):
+            assert all(e[k] == item[k] for k in ("clip", "start", "stop"))
+            item.update(
+                {
+                    m + "_" + k: e[k]
+                    for k in (
+                        "triggered",
+                        "shown",
+                        "alarmed",
+                        "alarm_while_active",
+                        "delay_frames",
+                    )
+                }
+            )
+        assert item["r6_alarmed"] == int(base["r6_hit"])
+        item["delta"] = item["r7_alarmed"] - item["r6_alarmed"]
+        events.append(item)
+    windows = []
+    for i, (r, d) in enumerate(zip(rows, reserve, strict=True)):
+        item = dict(
+            dataset=ds,
+            **d,
+            abnormal_frames=int(truth[r["clip"]][r["start"] : r["stop"]].sum()),
+        )
+        item.pop("called")
+        for method, (_, _, win, _) in results.items():
+            for k in ("called", "p", "alarm", "fp", "vlm_id"):
+                item[method + "_" + k] = win[i][k]
+        windows.append(item)
+    np.savez_compressed(
+        OUT / f"{ds}_frames.npz",
+        gt=np.concatenate(list(truth.values())),
+        clips=list(truth),
+        lengths=list(map(len, truth.values())),
+        **{m: v[3]["fused"] for m, v in results.items()},
+    )
+    return (
+        summary,
+        windows,
+        events,
+        list(intervals(ds, truth, results)),
+        list(order_check(ds, rows, full, truth, reserve, budget)),
+    )
+
+
+if __name__ == "__main__":
+    tables = []
+    for ds in BUDGET:
+        for split in ("dev", "check", "test", "control"):
+            tables.append(run(ds, split))
+        if ds == "avenue":
+            tables.append(run(ds, "test", "mask"))
+    for name, records in zip(
+        ("summary", "windows", "events", "paired", "orders"), zip(*tables), strict=True
+    ):
+        save_csv(OUT / (name + ".csv"), [r for table in records for r in table])
