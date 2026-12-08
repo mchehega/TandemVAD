@@ -75,3 +75,34 @@ def describe(grays, lags):
     for index in range(max(lags), len(grays)):
         rows[index] = proposals([grays[index - lag] for lag in lags], lags)
     return rows
+
+
+class MotionBank:
+    def __init__(self, raw):
+        self.scale = raw.std(0, dtype=np.float64, ddof=1)
+        assert np.all(self.scale > 0)
+        self.tree = cKDTree(raw / self.scale)
+
+    def scores(self, rows):
+        distance = self.tree.query(rows[..., :3] / self.scale)[0]
+        distance[rows[..., 3] == 0] = 0
+        return distance
+
+
+def samples(records, lags):
+    values = np.concatenate([rows[max(lags) :: 4].reshape(-1, 11) for rows in records])
+    return values[values[:, 3] > 0, :3]
+
+
+def calibrate(normal, lags):
+    distances = []
+    for name in normal:
+        reference = samples([normal[other] for other in normal if other != name], lags)
+        scores = MotionBank(reference).scores(normal[name])
+        distances.extend(scores[max(lags) :].max(1))
+    return float(np.quantile(distances, QUANTILE))
+
+
+def alarms(scores, threshold):
+    active = np.asarray(scores) > threshold
+    return active & np.r_[False, active[:-1]]
