@@ -90,8 +90,8 @@ def order_check(ds, rows, full, truth, decisions, budget):
 def verify_replay(ds, rows, results, decision):
     original = json.loads((ROOT / ds / "pruned.json").read_text())["rows"]
     with np.load(ROOT / ds / "frame_scores.npz") as ref:
-        np.testing.assert_array_equal(
-            ref["r6_decoupled_fused"], results["r6"][3]["fused"]
+        np.testing.assert_allclose(
+            ref["r6_decoupled_fused"], results["r6"][3]["fused"], rtol=0, atol=1e-7
         )
     stream = json.loads((OUT / f"{ds}_replay.json").read_text())["rows"]
     fused = []

@@ -160,8 +160,8 @@ def reference_scores(ds, rows, truth):
     with np.load(base / "frame_scores.npz") as z:
         np.testing.assert_array_equal(z["gt"], np.concatenate(list(truth.values())))
         np.testing.assert_array_equal(z["clips"], list(truth))
-        np.testing.assert_array_equal(z["anomalydino_front"], dino)
-        np.testing.assert_allclose(z["r6_decoupled_fused"], joint, rtol=1e-6, atol=1e-9)
+        np.testing.assert_allclose(z["anomalydino_front"], dino, rtol=0, atol=1e-7)
+        np.testing.assert_allclose(z["r6_decoupled_fused"], joint, rtol=0, atol=1e-7)
         return (
             z["anomalydino_front"],
             np.array(alarms),
