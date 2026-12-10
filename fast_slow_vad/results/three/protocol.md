@@ -33,3 +33,18 @@ Ped2 为 12 段视频、2,010 帧，Avenue 为 21 段视频、15,324 帧。沿�
 主表每个目标窗只计粗提示一次前向。两套数据的双提示特征实际共提取 804 次，粗提示缓存既供目标推理也供相反方向的离线校准使用。校准开销单列于 [calibration.csv](calibration.csv)，不与测试查询数累加。
 
 [特征提取](../../three_infer.py) · [选头与拟合](../../three_heads.py) · [Ped2 选头](ped2/heads.json) · [Avenue 选头](avenue/heads.json)
+
+## 快慢系统与复算
+
+R4 逐位置相乘全局近邻距离、同位置近邻距离和帧间距离，取最高 30 个图块求均值。R6 沿用原冻结库触发器和四窗冷却，只将 R4 用于连续排序。已送审窗给分数增加 (2p−1)σ，其中 p 是带历史参考的 Qwen 对 Yes 和 No 归一化后的 Yes 分数，σ 来自 Train003–010 的正常分数。报警只认已送审且 p ≥ 0.5。R6 在看过两套测试流后组合，未针对这三次比较重新调整。配对区间按整段视频有放回重采样 2,000 次，固定原检测决策和分类器，不含选型、调参与重新拟合的不确定性。
+
+从项目根目录进入 `fast_slow_vad/`。轻量复算使用 Python 3.10+、NumPy、SciPy、scikit-learn、Pillow 与 Matplotlib。完整推理需要项目原有 RGB 采样缓存、Qwen、CLIP 和已存的 R6 记录。复算包保留逐词分数、选头指标、已选特征、距离和历史 logits，不含视频、完整模型或所有头的原始张量。
+
+```bash
+PYTHON=python3 bash run_three.sh metrics
+# 以下命令用于拥有原始缓存的项目工作区
+bash run_three.sh fit
+CUDA_VISIBLE_DEVICES=0 bash run_three.sh full
+```
+
+metrics 直接检查原始输出、重新选头和拟合已选特征、核对 R6 与视觉分数、重算表格和区间。fit 从本地所有头的特征重新计算四种指标。full 按配置签名复用已有缓存，缺失时才启动对应 GPU 推理。CLIP 缺失时可单独运行 [fetch_clip.py](../../fetch_clip.py) 获取并检查权重 SHA-256。
