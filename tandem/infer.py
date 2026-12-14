@@ -41,3 +41,66 @@ def route(dataset, out, device):
         )
     (out / dataset / "routes.json").write_text(json.dumps(rows, allow_nan=False))
     print(dataset, "selected", budget, "skipped", sum(row["skip"] for row in rows))
+
+
+def judge(datasets, out):
+    import context_infer
+    from r7_replay import ContextJudge, Judge
+
+    model = Judge()
+    model.load()
+    review = ContextJudge(model, "history", None)
+    for dataset in datasets:
+        dest = out / dataset
+        rows = json.loads((dest / "routes.json").read_text())
+        context_infer.CACHE = dest / "votes"
+        context_infer.CACHE.mkdir(exist_ok=False)  # 重新计时，禁用旧缓存
+        for skipped in (False, True):
+            for row in rows:
+                if not row["called"] or row["skip"] != skipped:
+                    continue
+                started = time.perf_counter()
+                row["p"] = review(dataset, row, None)
+                torch.cuda.synchronize()
+                row["review_ms"] = (time.perf_counter() - started) * 1000
+                info = json.loads(
+                    (context_infer.CACHE / (row["vlm_id"] + ".json")).read_text()
+                )
+                row["tokens"] = info["input_tokens"]
+                print(
+                    dataset,
+                    row["clip"],
+                    row["start"],
+                    skipped,
+                    row["p"],
+                    row["review_ms"],
+                    flush=True,
+                )
+        (dest / "votes.json").write_text(json.dumps(rows, allow_nan=False))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description=(
+            "第 2、3 步（GPU）：route 提取 DINOv2 特征并在线选窗；judge 对选中的窗口调用 Qwen3-VL-8B 并记录实测耗时。\n"
+            "\n"
+            "权重放在 fast_slow_vad/models/ 下，见根目录 README。judge 会先处理保留的窗口，再为消融补跑被跳过的窗口。\n"
+        )
+    )
+    parser.add_argument("step", choices=("route", "judge"))
+    parser.add_argument("datasets", nargs="+", choices=("ped2", "avenue"))
+    parser.add_argument(
+        "--device",
+        default="cuda",
+        choices=("cuda", "cpu"),
+        help="route 可在 CPU 上运行，judge 需要 GPU",
+    )
+    parser.add_argument("--out", type=Path, default=ROOT / "outputs")
+    args = parser.parse_args()
+    out = args.out.resolve()
+    os.chdir(ENGINE)
+    if args.step == "route":
+        for name in args.datasets:
+            route(name, out, args.device)
+    else:
+        judge(args.datasets, out)
