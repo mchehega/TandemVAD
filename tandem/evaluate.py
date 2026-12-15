@@ -56,3 +56,69 @@ def spans(dataset):
             for r in csv.DictReader(stream)
             if r["dataset"] == dataset
         ]
+
+
+def evaluate(dataset, groups, votes, fps):
+    events = spans(dataset)
+    truth = {
+        clip: np.zeros(len(group["motion"]), bool) for clip, group in groups.items()
+    }
+    for clip, begin, end in events:
+        truth[clip][begin:end] = True
+    frames = sum(map(len, truth.values()))
+    positives = int(sum(mask.sum() for mask in truth.values()))
+    assert (frames, positives, len(events)) == SIZES[dataset]
+    details = [dict(clip=clip, begin=begin, stop=end) for clip, begin, end in events]
+    metrics = {}
+    for mode in ("motion", "semantic", "combined", "skip"):
+        answers = [
+            r
+            for r in votes
+            if mode != "motion" and r["called"] and not (mode == "skip" and r["skip"])
+        ]
+        delays = []
+        for event in details:
+            mask = groups[event["clip"]][mode][event["begin"] : event["stop"]]
+            event[mode] = int(np.argmax(mask)) / fps if mask.any() else None
+            if mask.any():
+                delays.append(event[mode])
+        tp = int(sum((groups[clip][mode] & truth[clip]).sum() for clip in groups))
+        fp = int(sum((groups[clip][mode] & ~truth[clip]).sum() for clip in groups))
+        times = [row["review_ms"] for row in answers]
+        metrics[mode] = dict(
+            calls=len(answers),
+            tokens=sum(row["tokens"] for row in answers),
+            hits=len(delays),
+            by2s=sum(delay <= 2 for delay in delays),
+            median_hit_s=float(np.median(delays)),
+            tp=tp,
+            fp=fp,
+            recall=tp / positives,
+            far=fp / (frames - positives),
+            review_p95_ms=float(np.percentile(times, 95)) if times else None,
+        )
+    return dict(
+        fps=fps,
+        frames=frames,
+        positives=positives,
+        events=len(events),
+        metrics=metrics,
+        details=details,
+    )
+
+
+def main():
+    source = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "results"
+    report = {ds: evaluate(ds, *simulate(source / ds)) for ds in SIZES}
+    if len(sys.argv) > 2:
+        Path(sys.argv[2]).write_text(json.dumps(report, indent=2, allow_nan=False))
+    for ds, item in report.items():
+        for mode, row in item["metrics"].items():
+            print(
+                f"{ds:7s}{mode:9s} calls {row['calls']:3d}  recall {100 * row['recall']:6.2f}  "
+                f"FAR {100 * row['far']:5.2f}  delay {row['median_hit_s']:.2f}s"
+            )
+
+
+if __name__ == "__main__":
+    main()
