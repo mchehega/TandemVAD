@@ -93,3 +93,37 @@ for ds in ("ped2", "avenue"):
         },
     )
 Path(sys.argv[3]).write_text(json.dumps(out, indent=1))
+v = json.loads((L / "avenue/votes.json").read_text())
+print(
+    [
+        (x["start"], x["stop"], x["called"], x["p"], x.get("review_ms"))
+        for x in v
+        if x["clip"] == "Test021"
+    ]
+)
+for c in ("Test010", "Test012"):
+    print(
+        c,
+        [
+            (
+                x["start"],
+                x["stop"],
+                x["reason"],
+                x["called"],
+                x["skip"],
+                x["p"] and round(x["p"], 3),
+            )
+            for x in json.loads((L / "ped2/votes.json").read_text())
+            if x["clip"] == c
+        ],
+    )
+print(
+    "Test006",
+    [
+        (x["start"], x["stop"], x["reason"], x["p"] and round(x["p"], 4))
+        for x in v
+        if x["clip"] == "Test006" and (x["called"] or x["reason"] == "defer")
+    ],
+)
+m = json.loads((L / "avenue/motion.json").read_text())["videos"]["Test006"]
+print("mot frames", [i for i, b in enumerate(m["independent"]) if b][:60])
