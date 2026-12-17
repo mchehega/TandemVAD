@@ -33,5 +33,13 @@ for ds, n in (("ped2", 22), ("avenue", 40)):
         for k, c in (("no_schedule", "r6"), ("weighted", "motion"), ("ours", "r7"))
     }
     o["all"] = f(np.ones(len(rows), bool))
-    out[ds] = o
+    base = np.array(sorted(uniform(len(rows), n)))
+    u = []
+    for s in range(len(rows)):
+        m = np.zeros(len(rows), bool)
+        m[(base + s) % len(rows)] = True
+        u.append(f(m))
+    o["uniform"] = {k: float(np.mean([x[k] for x in u])) for k in u[0]}
+    out[ds] = {k: {a: round(float(b), 2) for a, b in v.items()} for k, v in o.items()}
 Path(sys.argv[3]).write_text(json.dumps(out, indent=1))
+print(out)

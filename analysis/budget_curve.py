@@ -11,7 +11,7 @@ out = {}
 from fast import select_windows, uniform
 from r7_route import RESERVE, Reserve
 
-for ds, n0 in (("avenue", 40),):
+for ds, n0 in (("ped2", 22), ("avenue", 40)):
     fr = json.loads((R / "results" / ds / "test_cap/fast.json").read_text())["rows"]
     full = json.loads((R / "results/vlm_all" / ds / "history.json").read_text())
     win = [
