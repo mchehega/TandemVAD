@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TandemVAD 离线演示</title>
+<style>
+:root{--ink:#1f2937;--soft:#6b7280;--line:#e2e5ea;--truth:#eeb4ab;--motion:#d88a3a;--yes:#5a9e6f;--no:#a9b1bc;--final:#b8322a}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:980px;padding:24px 20px 40px;color:var(--ink);background:#fff;font:15px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:21px;margin:0}
+.note{color:var(--soft);font-size:13px;margin:10px 0 0}
+.intro{margin:8px 0 18px}.intro p{margin:0 0 6px}
+.case{margin:0 0 14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:inherit;padding:5px 14px;color:var(--ink);background:#fff;border:1px solid #c9ced6;border-radius:5px;cursor:pointer}
+button:hover{border-color:#6b7280}
+button:focus-visible{outline:2px solid #4b79b6;outline-offset:1px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.view{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:22px;align-items:start}
+.view img{display:block;width:100%;border:4px solid var(--line)}
+.view img.on{border-color:var(--final)}
+dl{display:grid;grid-template-columns:5.5em 1fr;gap:7px 12px;margin:0;font-variant-numeric:tabular-nums}
+dt{color:var(--soft)}dd{margin:0}
+#state{font-size:19px;font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+canvas{display:block;width:100%;cursor:pointer;touch-action:none}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;color:var(--soft);font-size:13px}
+.key i{display:inline-block;width:14px;height:11px;margin-right:5px;border:1px solid transparent}
+@media(max-width:720px){.view{grid-template-columns:1fr}}
+</style></head><body>
+<h1>TandemVAD 离线演示</h1>
+<nav id="tabs"></nav>
+<p class="case"><b>画面内容</b>　<span id="scene"></span><br><b>观看要点</b>　<span id="watch"></span></p>
+<div class="view"><img id="image" alt="监控画面">
+<dl><dt>系统状态</dt><dd id="state"></dd><dt>时间</dt><dd id="time"></dd><dt>标注</dt><dd id="truth"></dd>
+<dt>运动分支</dt><dd id="motion"></dd><dt>当前窗口</dt><dd id="window"></dd><dt>VLM</dt><dd id="vlm"></dd><dt>累计调用</dt><dd id="calls"></dd></dl></div>
+<div class="bar"><button id="play">播放</button><button id="back">上一帧</button><button id="next">下一帧</button><button id="speed">1 倍速</button></div>
+<canvas id="chart"></canvas>
+<div class="key"><span><i style="background:var(--yes)"></i>VLM 判为异常</span><span><i style="background:var(--no)"></i>VLM 判为正常</span>
+<span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,#1f2937 2px 3px);border-color:#1f2937"></i>运动已报警，跳过调用</span>
+<span><i style="border:1px dashed #1f2937"></i>弱候选，暂不调用</span></div>
+<p class="note">记录来自 RTX 4090 D 上的实测，VLM 报警从回答实际返回的时刻开始，持续 1 秒。空格键播放，左右键逐帧，也可拖动时间轴。</p>
+<script>
+const cases=/*DATA*/null;
+const $=id=>document.getElementById(id), css=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+let c,pos=0,timer=null,rate=1;
+const inside=(list,t)=>list.some(([a,b])=>a<=t&&t<b);
+const ROWS=[["标注","truth","--truth"],["运动分数"],["运动报警","motion","--motion"],["窗口"],["VLM 报警","vlm","--yes"],["最终报警","final","--final"]];
+const LEFT=76,HEIGHTS=[18,72,18,24,18,18],GAP=8;
+function draw(){
+ const el=$("chart"),w=el.clientWidth,h=HEIGHTS.reduce((s,v)=>s+v+GAP,20),r=devicePixelRatio||1;
+ el.width=w*r;el.height=h*r;el.style.height=h+"px";
+ const g=el.getContext("2d");g.scale(r,r);g.font='13px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';g.textBaseline="middle";
+ const x=t=>LEFT+(w-LEFT-2)*t/c.n;let y=0;
+ ROWS.forEach(([name,key,color],i)=>{
+  const height=HEIGHTS[i];g.fillStyle=css("--soft");g.fillText(name,0,y+height/2);
+  if(key){g.fillStyle="#f4f5f7";g.fillRect(LEFT,y,w-LEFT-2,height);g.fillStyle=css(color);c[key].forEach(([a,b])=>g.fillRect(x(a),y,Math.max(1.5,x(b)-x(a)),height))}
+  else if(i===1){
+   const top=Math.max(c.threshold*1.6,...c.scores)*1.05,v=s=>y+height-height*s/top;
+   g.strokeStyle="#c9ced6";g.beginPath();g.moveTo(LEFT,y+height);g.lineTo(w-2,y+height);g.stroke();
+   g.setLineDash([4,3]);g.strokeStyle="#6b7280";g.beginPath();g.moveTo(LEFT,v(c.threshold));g.lineTo(w-2,v(c.threshold));g.stroke();g.setLineDash([]);
+   g.strokeStyle=css("--motion");g.lineWidth=1.5;g.beginPath();c.scores.forEach((s,t)=>t?g.lineTo(x(t),v(s)):g.moveTo(x(t),v(s)));g.stroke();g.lineWidth=1;
+  }else c.windows.forEach(o=>{
+   const a=x(o.a)+.5,b=x(o.b)-x(o.a)-1;
+   if(o.kind==="none"){g.strokeStyle="#dde0e5";g.strokeRect(a,y+.5,b,height-1);return}
+   g.fillStyle=o.kind==="yes"?css("--yes"):o.kind==="no"?css("--no"):"#fff";g.fillRect(a,y,b,height);g.strokeStyle="#1f2937";
+   if(o.kind==="defer")g.setLineDash([3,2]);g.strokeRect(a,y+.5,b,height-1);g.setLineDash([]);
+   if(o.kind==="skip"){g.save();g.beginPath();g.rect(a,y,b,height);g.clip();g.beginPath();for(let k=a-height;k<a+b;k+=6){g.moveTo(k,y+height);g.lineTo(k+height,y)}g.stroke();g.restore()}
+  });
+  y+=height+GAP});
+ g.fillStyle=css("--soft");const total=c.n/c.fps,tick=total>30?10:total>16?5:2;
+ for(let s=0;s<=total;s+=tick){g.textAlign=s?"center":"left";g.fillText(s+" 秒",Math.min(x(s*c.fps),w-20),y+7)}g.textAlign="left";
+ g.fillStyle="#1f2937";g.fillRect(x(pos+.5)-1,0,2,y-GAP+2);
+}
+function show(t){
+ pos=Math.max(0,Math.min(c.n-1,t));
+ $("image").src="data:image/jpeg;base64,"+c.images[Math.min(c.images.length-1,Math.floor(pos/c.step))];
+ const on=inside(c.final,pos),fast=inside(c.motion,pos),slow=inside(c.vlm,pos),o=c.windows.find(o=>o.a<=pos&&pos<o.b);
+ $("image").className=on?"on":"";$("state").textContent=on?"报警（"+[fast&&"运动分支",slow&&"VLM"].filter(Boolean).join("、")+"）":"未报警";$("state").style.color=on?css("--final"):"";
+ $("time").textContent=(pos/c.fps).toFixed(2)+" 秒，第 "+pos+" 帧";$("truth").textContent=inside(c.truth,pos)?"异常":"正常";
+ $("motion").textContent=c.scores[pos].toFixed(2)+(fast?"，报警中":"")+"（阈值 "+c.threshold.toFixed(2)+"）";
+ $("window").textContent=(o.a/c.fps).toFixed(1)+" 至 "+(o.b/c.fps).toFixed(1)+" 秒，窗口结束后决定是否调用";
+ const past=c.windows.filter(o=>o.b<=pos&&o.kind!=="none"),called=past.filter(o=>o.back),z=past.at(-1);
+ $("vlm").textContent=!z?"尚未处理候选窗口":z.kind==="defer"?"弱候选窗口，暂不调用":z.kind==="skip"?"运动分支已报警，跳过调用":z.back>pos?"推理中":"判为"+(z.kind==="yes"?"异常":"正常")+"，异常概率 "+z.p.toFixed(2);
+ $("calls").textContent=called.length+" 次，跳过 "+past.filter(o=>o.kind==="skip").length+" 次";draw();
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="播放"}
+function start(){if(pos>=c.n-1)show(0);$("play").textContent="暂停";const jump=Math.max(1,Math.round(c.fps/12.5));timer=setInterval(()=>pos<c.n-1?show(pos+jump):stop(),1000*jump/c.fps/rate)}
+function select(i){stop();c=cases[i];$("scene").textContent=c.scene;$("watch").textContent=c.watch;[...$("tabs").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));show(0)}
+cases.forEach((item,i)=>{const b=document.createElement("button");b.textContent=item.title+"："+item.name;b.onclick=()=>select(i);$("tabs").append(b)});
+$("play").onclick=()=>timer?stop():start();$("back").onclick=()=>{stop();show(pos-1)};$("next").onclick=()=>{stop();show(pos+1)};
+$("speed").onclick=()=>{rate=rate===1?2:rate===2?.5:1;$("speed").textContent=rate+" 倍速";if(timer){stop();start()}};
+const seek=e=>{const box=$("chart").getBoundingClientRect();stop();show(Math.floor((e.clientX-box.left-LEFT)/(box.width-LEFT-2)*c.n))};
+$("chart").onpointerdown=e=>{$("chart").setPointerCapture(e.pointerId);seek(e)};$("chart").onpointermove=e=>{if(e.buttons)seek(e)};
+document.onkeydown=e=>{const id={Space:"play",ArrowLeft:"back",ArrowRight:"next"}[e.code];if(id&&!(e.code==="Space"&&e.target.matches("button"))){e.preventDefault();$(id).click()}};
+addEventListener("resize",draw);select(Math.max(0,Math.min(cases.length-1,+(new URLSearchParams(location.search).get("case")||0))));
+const at=+new URLSearchParams(location.search).get("frame");if(at)show(at);
+</script></body></html>
