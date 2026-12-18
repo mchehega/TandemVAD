@@ -103,3 +103,30 @@ def case(dataset, clip, step, title, scene, watch, frames):
         windows=windows,
         images=[encode(path) for path in paths[::step]],
     )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=(
+            "生成单文件离线演示 demo/index.html：逐帧回放论文图 2 的三段视频。\n"
+            "\n"
+            "报警、窗口选择与 VLM 回答均来自 results/ 中的实测记录，时间按回答的实际返回时刻推进。\n"
+            "用法：python demo/build_demo.py --ped2 <Ped2 目录> --avenue <Avenue 目录>\n"
+            "目录需包含 testing/frames/<编号>/*.jpg。\n"
+        )
+    )
+    parser.add_argument("--ped2", type=Path, required=True)
+    parser.add_argument("--avenue", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=HERE / "index.html")
+    args = parser.parse_args()
+    cases = [case(*spec, getattr(args, spec[0])) for spec in CASES]
+    page = (HERE / "template.html").read_text(encoding="utf-8")
+    page = page.replace(
+        "/*DATA*/null", json.dumps(cases, ensure_ascii=False, separators=(",", ":"))
+    )
+    args.out.write_text(page, encoding="utf-8", newline="\n")
+    print(args.out, f"{args.out.stat().st_size / 2**20:.1f} MB")
+
+
+if __name__ == "__main__":
+    main()
