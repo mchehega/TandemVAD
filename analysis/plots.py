@@ -90,3 +90,87 @@ f.legend(
 )
 f.subplots_adjust(wspace=0.18, top=0.84)
 save(f, "budget_curve.pdf")
+f, ax = plt.subplots(3, 1, figsize=(6.3, 3.3))
+for a, (ds, c, t) in zip(
+    ax,
+    (
+        ("ped2", "Test012", "(a) Ped2 Test012"),
+        ("ped2", "Test010", "(b) Ped2 Test010"),
+        ("avenue", "Test006", "(c) Avenue Test006"),
+    ),
+):
+    m = json.loads((L / ds / "motion.json").read_text())
+    s = np.array(m["videos"][c]["scores"])
+    th = m["threshold"]
+    D = np.array(m["videos"][c]["independent"])
+    fps = m["fps"]
+    ev = [
+        (e["begin"], e["stop"])
+        for e in json.loads((L / "metrics.json").read_text())[ds]["details"]
+        if e["clip"] == c
+    ]
+    vs = [v for v in json.loads((L / ds / "votes.json").read_text()) if v["clip"] == c]
+    top = max(s.max() * 1.08, th * 1.6)
+    x = np.arange(len(s)) / fps
+    for p, q in ev:
+        a.axvspan(p / fps, q / fps, color="#f6d5d0", lw=0)
+    a.plot(x, s, color=OR, lw=1.1)
+    a.axhline(th, color="k", lw=0.7, ls="--")
+    h = 0.17 * top
+    a.fill_between(x, -1.12 * h, -0.62 * h, where=D, color=OR, lw=0, step="mid")
+    last = 0
+    for v in vs:
+        p, q = v["start"] / fps, v["stop"] / fps
+        if not v["called"]:
+            if v["reason"] == "defer":
+                a.add_patch(
+                    plt.Rectangle(
+                        (p, -2.3 * h), q - p, h, fc="white", ec="k", lw=0.6, ls=":"
+                    )
+                )
+            continue
+        col = "white" if v["skip"] else GN if v["p"] >= 0.5 else GY
+        a.add_patch(
+            plt.Rectangle(
+                (p, -2.3 * h),
+                q - p,
+                h,
+                fc=col,
+                ec="k",
+                lw=0.6,
+                hatch="////" if v["skip"] else None,
+            )
+        )
+        if not v["skip"] and v["p"] >= 0.5:
+            k = v["stop"] + int(np.ceil(v["review_ms"] * fps / 1000))
+            a.plot([k / fps] * 2, [-2.3 * h, top], color=GN, lw=1.1)
+    a.set_xlim(0, len(s) / fps)
+    a.set_ylim(-2.5 * h, top)
+    a.set_yticks([0, round(th, 2)] if top < 3 else [0, 2])
+    a.set_title(t, fontsize=8.5, loc="left", pad=2)
+    a.set_ylabel("运动分数", fontsize=8)
+    a.tick_params(labelsize=7.5)
+ax[-1].set_xlabel("时间 / 秒")
+f.legend(
+    handles=[
+        Patch(fc="#f6d5d0", label="真实异常"),
+        Line2D([], [], color=OR, label="运动分数"),
+        Line2D([], [], color="k", ls="--", lw=0.7, label="运动阈值"),
+        Patch(fc=OR, label="运动报警"),
+        Patch(fc=GN, ec="k", lw=0.6, label="VLM 判为异常"),
+        Patch(fc=GY, ec="k", lw=0.6, label="VLM 判为正常"),
+        Patch(fc="white", ec="k", lw=0.6, hatch="////", label="跳过调用"),
+        Patch(fc="white", ec="k", lw=0.6, ls=":", label="弱候选，暂不调用"),
+        Line2D([], [], color=GN, label="VLM 回答返回"),
+    ],
+    ncol=5,
+    fontsize=7,
+    frameon=False,
+    loc="upper center",
+    bbox_to_anchor=(0.5, 1.03),
+    columnspacing=1,
+    handlelength=1.5,
+    labelspacing=0.3,
+)
+f.subplots_adjust(hspace=0.62, top=0.88)
+save(f, "fig2_cases.pdf")

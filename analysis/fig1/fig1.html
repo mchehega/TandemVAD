@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>TandemVAD</title>
+<style>html,body{margin:0;padding:0;background:#fff}svg{display:block;width:1560px;height:660px;font-family:"Times New Roman","Cambria Math","Microsoft YaHei","PingFang SC",serif}</style></head>
+<body><svg viewBox="0 0 1560 660" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c1"><rect x="30" y="121" width="90" height="54" rx="4"/></clipPath><clipPath id="c2"><rect x="30" y="194" width="90" height="54" rx="4"/></clipPath><clipPath id="c3"><rect x="41" y="378" width="76" height="58" rx="2"/></clipPath><clipPath id="c4"><rect x="41" y="440" width="76" height="58" rx="2"/></clipPath><clipPath id="c5"><rect x="41" y="502" width="76" height="58" rx="2"/></clipPath><clipPath id="c6"><rect x="190" y="178" width="176" height="99" rx="3"/></clipPath><clipPath id="c7"><rect x="190" y="424" width="176" height="117" rx="3"/></clipPath><clipPath id="c8"><rect x="1151" y="96" width="78" height="46" rx="2"/></clipPath><clipPath id="c9"><rect x="1231" y="96" width="78" height="46" rx="2"/></clipPath><clipPath id="c10"><rect x="1151" y="144" width="78" height="46" rx="2"/></clipPath><clipPath id="c11"><rect x="1231" y="144" width="78" height="46" rx="2"/></clipPath><clipPath id="c12"><rect x="1365" y="96" width="78" height="46" rx="2"/></clipPath><clipPath id="c13"><rect x="1445" y="96" width="78" height="46" rx="2"/></clipPath><clipPath id="c14"><rect x="1365" y="144" width="78" height="46" rx="2"/></clipPath><clipPath id="c15"><rect x="1445" y="144" width="78" height="46" rx="2"/></clipPath></defs>
+<rect width="1560" height="660" fill="#fff"/>
+<rect x="8" y="8" width="652" height="628" rx="20" fill="#f0f6fc" stroke="#4b79b6" stroke-width="2.4" stroke-dasharray="8,5"/>
+<rect x="676" y="8" width="412" height="628" rx="20" fill="#f6f2fc" stroke="#7c5aa8" stroke-width="2.4" stroke-dasharray="8,5"/>
+<rect x="1118" y="8" width="434" height="544" rx="20" fill="#f0f7ef" stroke="#579250" stroke-width="2.4" stroke-dasharray="8,5"/>
+<text x="334" y="37" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="22.0" font-weight="700">(a) 视觉前端与运动分支</tspan></text>
+<text x="882" y="37" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="22.0" font-weight="700">(b) 预算调度与跳过调用</tspan></text>
+<text x="1335" y="37" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="22.0" font-weight="700">(c) VLM 判断</tspan></text>
+<rect x="20" y="52" width="118" height="572" rx="12" fill="#fdf9ed" stroke="#d88a3a" stroke-width="1.8" stroke-dasharray="6,4"/>
+<g transform="translate(59,58) scale(0.98)">
+<path d="M4,8V36C4,46 36,46 36,36V8" fill="#b9dcb4" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M4,17.5C4,27 36,27 36,17.5M4,27C4,36.5 36,36.5 36,27" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="20" cy="8" rx="16" ry="6" fill="#dff0dc" stroke="#1f2937" stroke-width="1.6"/>
+</g>
+<rect x="39" y="112" width="90" height="54" rx="4" fill="#dff0dc" stroke="#1f2937" stroke-width="1.4"/>
+<rect x="35" y="116" width="90" height="54" rx="4" fill="#dff0dc" stroke="#1f2937" stroke-width="1.4"/>
+<image href="frames/ped2_train01_000.jpg" x="30" y="121" width="90" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#c1)"/>
+<rect x="30" y="121" width="90" height="54" rx="4" fill="none" stroke="#1f2937" stroke-width="1.6"/>
+<rect x="39" y="185" width="90" height="54" rx="4" fill="#dff0dc" stroke="#1f2937" stroke-width="1.4"/>
+<rect x="35" y="189" width="90" height="54" rx="4" fill="#dff0dc" stroke="#1f2937" stroke-width="1.4"/>
+<image href="frames/ave_train01_000.jpg" x="30" y="194" width="90" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#c2)"/>
+<rect x="30" y="194" width="90" height="54" rx="4" fill="none" stroke="#1f2937" stroke-width="1.6"/>
+<text x="79" y="272" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-weight="700">正常参考库</tspan></text>
+<text x="79" y="296" text-anchor="middle" fill="#1f2937"><tspan dy="0.00" font-size="21" font-weight="400">ℳ</tspan></text>
+<path d="M30,310H128" fill="none" stroke="#d88a3a" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,4"/>
+<g transform="translate(53,320) scale(1)">
+<path d="M3,40V22M3,31H15L20,24" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M9,7L44,15L40,29L6,20Z" fill="#9cc3ee" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M9,7L44,15L43,19L8,11Z" fill="#dbe8f8" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M41,16L50,18.5L47,29L38.5,27Z" fill="#475569" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="44.5" cy="23" r="2.6" fill="#f87171" stroke="#1f2937" stroke-width="1.2"/>
+<circle cx="14" cy="17" r="1.7" fill="#22c55e" stroke="#1f2937" stroke-width="0.9"/>
+</g>
+<rect x="27" y="372" width="104" height="194" rx="6" fill="#334155" stroke="#1f2937" stroke-width="1.8"/>
+<rect x="31" y="379.5" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="379.5" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="393.7" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="393.7" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="407.9" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="407.9" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="422.1" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="422.1" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="436.3" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="436.3" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="450.5" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="450.5" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="464.7" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="464.7" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="478.9" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="478.9" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="493.1" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="493.1" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="507.3" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="507.3" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="521.5" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="521.5" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="535.7" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="535.7" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="31" y="549.9" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<rect x="121" y="549.9" width="6" height="7.5" rx="1.6" fill="#f8fafc"/>
+<image href="frames/ped2_test12_000.jpg" x="41" y="378" width="76" height="58" preserveAspectRatio="xMidYMid slice" clip-path="url(#c3)"/>
+<rect x="41" y="378" width="76" height="58" rx="2" fill="none" stroke="#f8fafc" stroke-width="1.2"/>
+<image href="frames/ped2_test12_090.jpg" x="41" y="440" width="76" height="58" preserveAspectRatio="xMidYMid slice" clip-path="url(#c4)"/>
+<rect x="41" y="440" width="76" height="58" rx="2" fill="none" stroke="#f8fafc" stroke-width="1.2"/>
+<image href="frames/ped2_test12_140.jpg" x="41" y="502" width="76" height="58" preserveAspectRatio="xMidYMid slice" clip-path="url(#c5)"/>
+<rect x="41" y="502" width="76" height="58" rx="2" fill="none" stroke="#f8fafc" stroke-width="1.2"/>
+<text x="79" y="589" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-weight="700">视频流</tspan></text>
+<text x="79" y="612" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.1" font-weight="400">{</tspan><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">I</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.82" font-size="19.1" font-weight="400">}</tspan></text>
+<path d="M141,205.5H161V195.5L176,212L161,228.5V218.5H141Z" fill="#dbe8f8" stroke="#4b79b6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M141,470.5V457.5H146V347H161V337L176,353.5L161,370V360H159V457.5H161V447.5L176,464L161,480.5V470.5Z" fill="#e3e9f1" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="178" y="67" text-anchor="start" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.0" font-weight="700">不重叠窗口</tspan></text>
+
+<rect x="178" y="76" width="472" height="38" rx="8" fill="#fff" stroke="#1f2937" stroke-width="1.8"/>
+<rect x="187" y="83" width="52" height="24" rx="4" fill="#e9f1fb" stroke="#4b79b6" stroke-width="1.4"/>
+<circle cx="195" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="207" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="219" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="231" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<rect x="244.4" y="83" width="52" height="24" rx="4" fill="#dbe8f8" stroke="#4b79b6" stroke-width="1.4"/>
+<circle cx="252.4" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="264.4" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="276.4" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="288.4" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<rect x="301.8" y="83" width="52" height="24" rx="4" fill="#c6daf4" stroke="#4b79b6" stroke-width="1.4"/>
+<circle cx="309.8" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="321.8" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="333.8" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="345.8" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<rect x="359.2" y="83" width="52" height="24" rx="4" fill="#b0cbef" stroke="#4b79b6" stroke-width="1.4"/>
+<circle cx="367.2" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="379.2" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="391.2" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="403.2" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<rect x="416.6" y="83" width="52" height="24" rx="4" fill="#96b9e8" stroke="#4b79b6" stroke-width="1.4"/>
+<circle cx="424.6" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="436.6" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="448.6" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="460.6" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<rect x="474" y="83" width="52" height="24" rx="4" fill="#7aa5de" stroke="#4b79b6" stroke-width="1.4"/>
+<circle cx="482" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="494" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="506" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<circle cx="518" cy="95" r="2.7" fill="#2b5592" stroke="none" stroke-width="0"/>
+<rect x="531.4" y="83" width="52" height="24" rx="4" fill="#4b79b6" stroke="#1f2937" stroke-width="1.4"/>
+<circle cx="539.4" cy="95" r="2.7" fill="#fff" stroke="none" stroke-width="0"/>
+<circle cx="551.4" cy="95" r="2.7" fill="#fff" stroke="none" stroke-width="0"/>
+<circle cx="563.4" cy="95" r="2.7" fill="#fff" stroke="none" stroke-width="0"/>
+<circle cx="575.4" cy="95" r="2.7" fill="#fff" stroke="none" stroke-width="0"/>
+<rect x="588.8" y="83" width="52" height="24" rx="4" fill="#24477c" stroke="#1f2937" stroke-width="1.4"/>
+<circle cx="596.8" cy="95" r="2.7" fill="#fff" stroke="none" stroke-width="0"/>
+<circle cx="608.8" cy="95" r="2.7" fill="#fff" stroke="none" stroke-width="0"/>
+<circle cx="620.8" cy="95" r="2.7" fill="#fff" stroke="none" stroke-width="0"/>
+<circle cx="632.8" cy="95" r="2.7" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="213" y="133" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">W</tspan><tspan dy="3.82" font-size="13.7" font-weight="400">1</tspan></text>
+<text x="385" y="134" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="22.0" font-weight="700">···</tspan></text>
+<path d="M292,117V132H286L299,142L312,132H306V117Z" fill="#dbe8f8" stroke="#4b79b6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="557.6" y="133" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">W</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">i</tspan><tspan dy="0.00" font-size="13.7" font-weight="400">−1</tspan></text>
+<text x="615" y="133" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">W</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">i</tspan></text>
+<rect x="178" y="144" width="472" height="234" rx="12" fill="#fff" stroke="#4b79b6" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="414" y="168" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.0" font-weight="700">轻量视觉前端</tspan></text>
+<image href="frames/ave_test09_920.jpg" x="190" y="178" width="176" height="99" preserveAspectRatio="xMidYMid slice" clip-path="url(#c6)"/>
+<path d="M197.33,178v99M204.67,178v99M212.00,178v99M219.33,178v99M226.67,178v99M234.00,178v99M241.33,178v99M248.67,178v99M256.00,178v99M263.33,178v99M270.67,178v99M278.00,178v99M285.33,178v99M292.67,178v99M300.00,178v99M307.33,178v99M314.67,178v99M322.00,178v99M329.33,178v99M336.67,178v99M344.00,178v99M351.33,178v99M358.67,178v99M190,184.19h176M190,190.38h176M190,196.56h176M190,202.75h176M190,208.94h176M190,215.13h176M190,221.31h176M190,227.50h176M190,233.69h176M190,239.88h176M190,246.06h176M190,252.25h176M190,258.44h176M190,264.63h176M190,270.81h176" fill="none" stroke="#ffffff" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round" opacity="0.62"/>
+<rect x="307.33" y="202.75" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="202.75" width="7.33" height="6.19" fill="#ffb02e" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="307.33" y="208.94" width="7.33" height="6.19" fill="#ffb02e" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="208.94" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="322.00" y="208.94" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="215.13" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="322.00" y="215.13" width="7.33" height="6.19" fill="#ffb02e" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="221.31" width="7.33" height="6.19" fill="#ffb02e" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="322.00" y="221.31" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="227.50" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="322.00" y="227.50" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="233.69" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="322.00" y="233.69" width="7.33" height="6.19" fill="#ffb02e" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="300.00" y="239.88" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="307.33" y="239.88" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="239.88" width="7.33" height="6.19" fill="#ffb02e" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="322.00" y="239.88" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="300.00" y="246.06" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="307.33" y="246.06" width="7.33" height="6.19" fill="#ffb02e" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="246.06" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="322.00" y="246.06" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="314.67" y="252.25" width="7.33" height="6.19" fill="#ff5a3c" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="322.00" y="252.25" width="7.33" height="6.19" fill="#ffb02e" fill-opacity=".55" stroke="#fff3c4" stroke-width=".5"/>
+<rect x="190" y="178" width="176" height="99" rx="3" fill="none" stroke="#1f2937" stroke-width="1.6"/>
+<path d="M273,280V291H268L278,300L288,291H283V280Z" fill="#dbe8f8" stroke="#4b79b6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="190" y="303" width="176" height="66" rx="8" fill="#dbe8f8" stroke="#4b79b6" stroke-width="1.8"/>
+<g transform="translate(226,308) scale(0.86)">
+<path d="M0,9L9,2V30L0,37Z" fill="#dbe8f8" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M0,18.3L9,11.3M0,27.6L9,20.6" fill="none" stroke="#1f2937" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M15,9L24,2V30L15,37Z" fill="#b3cff0" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M15,18.3L24,11.3M15,27.6L24,20.6" fill="none" stroke="#1f2937" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M30,9L39,2V30L30,37Z" fill="#7fadE3" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M30,18.3L39,11.3M30,27.6L39,20.6" fill="none" stroke="#1f2937" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M45,9L54,2V30L45,37Z" fill="#4b79b6" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M45,18.3L54,11.3M45,27.6L54,20.6" fill="none" stroke="#1f2937" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g transform="translate(312,325) scale(1.05)">
+<path transform="rotate(0)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(60)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(120)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(180)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(240)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(300)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g>
+<text x="278" y="361" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="16.5" font-weight="700">冻结 DINOv2-Small</tspan></text>
+<path d="M366,343H384V226" fill="none" stroke="#2b5592" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M384,226H398" fill="none" stroke="#2b5592" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M401,226l-8,-4.4v8.8Z" fill="#2b5592" stroke="#2b5592" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M384,343H398" fill="none" stroke="#2b5592" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M401,343l-8,-4.4v8.8Z" fill="#2b5592" stroke="#2b5592" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="384" cy="343" r="3.2" fill="#2b5592" stroke="#2b5592" stroke-width="1"/>
+<rect x="402" y="178" width="238" height="130" rx="8" fill="#f0f6fc" stroke="#4b79b6" stroke-width="1.8"/>
+<text x="521" y="199" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">图块联合评分</tspan></text>
+<g transform="translate(28.5,0)"><rect x="412" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="421" y="208" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="430" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="439" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="448" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="412" y="217" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="421" y="217" width="9" height="9" rx="0" fill="#a9c8ee" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="430" y="217" width="9" height="9" rx="0" fill="#6f9fdc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="439" y="217" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="448" y="217" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="412" y="226" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="421" y="226" width="9" height="9" rx="0" fill="#a9c8ee" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="430" y="226" width="9" height="9" rx="0" fill="#e5533d" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="439" y="226" width="9" height="9" rx="0" fill="#f6b26b" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="448" y="226" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="412" y="235" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="421" y="235" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="430" y="235" width="9" height="9" rx="0" fill="#f6b26b" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="439" y="235" width="9" height="9" rx="0" fill="#a9c8ee" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="448" y="235" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="412" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="421" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="430" y="244" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="439" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="448" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="412" y="208" width="45" height="45" rx="2.5" fill="none" stroke="#1f2937" stroke-width="1.6"/>
+<rect x="470" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="479" y="208" width="9" height="9" rx="0" fill="#a9c8ee" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="488" y="208" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="497" y="208" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="506" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="470" y="217" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="479" y="217" width="9" height="9" rx="0" fill="#6f9fdc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="488" y="217" width="9" height="9" rx="0" fill="#f6b26b" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="497" y="217" width="9" height="9" rx="0" fill="#a9c8ee" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="506" y="217" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="470" y="226" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="479" y="226" width="9" height="9" rx="0" fill="#6f9fdc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="488" y="226" width="9" height="9" rx="0" fill="#e5533d" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="497" y="226" width="9" height="9" rx="0" fill="#e5533d" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="506" y="226" width="9" height="9" rx="0" fill="#a9c8ee" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="470" y="235" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="479" y="235" width="9" height="9" rx="0" fill="#a9c8ee" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="488" y="235" width="9" height="9" rx="0" fill="#e5533d" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="497" y="235" width="9" height="9" rx="0" fill="#6f9fdc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="506" y="235" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="470" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="479" y="244" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="488" y="244" width="9" height="9" rx="0" fill="#a9c8ee" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="497" y="244" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="506" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="470" y="208" width="45" height="45" rx="2.5" fill="none" stroke="#1f2937" stroke-width="1.6"/>
+<rect x="528" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="537" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="546" y="208" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="555" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="564" y="208" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="528" y="217" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="537" y="217" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="546" y="217" width="9" height="9" rx="0" fill="#f6b26b" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="555" y="217" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="564" y="217" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="528" y="226" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="537" y="226" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="546" y="226" width="9" height="9" rx="0" fill="#e5533d" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="555" y="226" width="9" height="9" rx="0" fill="#e5533d" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="564" y="226" width="9" height="9" rx="0" fill="#d3e3f7" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="528" y="235" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="537" y="235" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="546" y="235" width="9" height="9" rx="0" fill="#f6b26b" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="555" y="235" width="9" height="9" rx="0" fill="#6f9fdc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="564" y="235" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="528" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="537" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="546" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="555" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="564" y="244" width="9" height="9" rx="0" fill="#eef4fc" stroke="#ffffff" stroke-width="0.7"/>
+<rect x="528" y="208" width="45" height="45" rx="2.5" fill="none" stroke="#1f2937" stroke-width="1.6"/>
+<text x="463.5" y="236" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="24.0" font-weight="700">·</tspan></text>
+<text x="521.5" y="236" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="24.0" font-weight="700">·</tspan></text>
+<text x="434.5" y="271" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">G</tspan></text>
+<text x="492.5" y="271" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">L</tspan></text>
+<text x="550.5" y="271" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">δ</tspan></text>
+
+
+
+
+
+
+
+
+
+
+
+<text x="492" y="297" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">J</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.82" font-size="19.1" font-weight="400"> = </tspan><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">H</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">K</tspan><tspan dy="-3.82" font-size="19.1" font-weight="400">(</tspan><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">G</tspan><tspan dy="0.00" font-size="19.1" font-weight="400">·</tspan><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">L</tspan><tspan dy="0.00" font-size="19.1" font-weight="400">·</tspan><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">δ</tspan><tspan dy="0.00" font-size="19.1" font-weight="400">)</tspan></text></g>
+<rect x="402" y="318" width="238" height="51" rx="8" fill="#f0f6fc" stroke="#4b79b6" stroke-width="1.8"/>
+<g transform="translate(411,323) scale(1)">
+<path d="M3,32A21,21 0 0 1 45,32Z" fill="#fff" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M3.0,32.0A21,21 0 0 1 13.9,13.6L18.0,21.0A12.5,12.5 0 0 0 11.5,32.0Z" fill="#8fd08a" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M13.9,13.6A21,21 0 0 1 34.7,13.9L30.4,21.2A12.5,12.5 0 0 0 18.0,21.0Z" fill="#fbd36b" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M34.7,13.9A21,21 0 0 1 45.0,32.0L36.5,32.0A12.5,12.5 0 0 0 30.4,21.2Z" fill="#ee6a55" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M24,32L37,19" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="24" cy="32" r="3.8" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<path d="M1,36.5H47" fill="none" stroke="#1f2937" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="552" y="339" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">候选筛选</tspan></text>
+<text x="552" y="361" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">Z</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.82" font-size="19.1" font-weight="400"> &gt; τ → </tspan><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">a</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">i</tspan></text>
+<rect x="178" y="390" width="472" height="234" rx="12" fill="#fffaf0" stroke="#d88a3a" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="414" y="414" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.0" font-weight="700">运动分支</tspan></text>
+<image href="frames/ped2_test12_140.jpg" x="190" y="424" width="176" height="117" preserveAspectRatio="xMidYMid slice" clip-path="url(#c7)"/>
+<rect x="190" y="424" width="176" height="117" rx="3" fill="none" stroke="#1f2937" stroke-width="1.6"/>
+<path d="M224.5,500L186,556M238.5,500L370,556" fill="none" stroke="#ffb02e" stroke-width="1.4" stroke-dasharray="4,3"/>
+<rect x="224.5" y="474" width="14" height="26" fill="#ffb02e44" stroke="#ffd23f" stroke-width="2"/>
+<path d="M224.5,487h14" stroke="#ffd23f" stroke-width="1.2"/>
+<rect x="190" y="563" width="26" height="36" rx="2" fill="#fff4de" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M190,581.0h26" stroke="#1f2937" stroke-width="1.1" stroke-dasharray="3,2.4"/>
+<text x="203.0" y="617" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="13.5" font-style="italic" font-weight="400">t−1.2</tspan></text>
+<rect x="236" y="560" width="26" height="36" rx="2" fill="#fde8c4" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M236,578.0h26" stroke="#1f2937" stroke-width="1.1" stroke-dasharray="3,2.4"/>
+<text x="249.0" y="617" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="13.5" font-style="italic" font-weight="400">t−0.8</tspan></text>
+<rect x="282" y="563" width="26" height="36" rx="2" fill="#fbd9a0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M282,581.0h26" stroke="#1f2937" stroke-width="1.1" stroke-dasharray="3,2.4"/>
+<text x="295.0" y="617" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="13.5" font-style="italic" font-weight="400">t−0.4</tspan></text>
+<rect x="328" y="560" width="26" height="36" rx="2" fill="#f7c274" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M328,578.0h26" stroke="#1f2937" stroke-width="1.1" stroke-dasharray="3,2.4"/>
+<text x="341.0" y="617" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="13.5" font-style="italic" font-weight="400">t</tspan></text>
+<path d="M203.0,581.0L249.0,578.0" stroke="#c8321f" stroke-width="2.2" fill="none"/>
+<path d="M249.0,578.0L295.0,581.0" stroke="#c8321f" stroke-width="2.2" fill="none"/>
+<path d="M295.0,581.0L341.0,578.0" stroke="#c8321f" stroke-width="2.2" fill="none"/>
+<circle cx="203.0" cy="581.0" r="3.6" fill="#fff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="249.0" cy="578.0" r="3.6" fill="#fff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="295.0" cy="581.0" r="3.6" fill="#fff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="341.0" cy="578.0" r="3.6" fill="#e5533d" stroke="#1f2937" stroke-width="1.3"/>
+<path d="M366,482H396" stroke="#b4651a" stroke-width="2.2"/><path d="M401,482l-8,-4.4v8.8Z" fill="#b4651a"/>
+<rect x="402" y="424" width="238" height="92" rx="8" fill="#fdebcd" stroke="#d88a3a" stroke-width="1.8"/>
+<text x="521" y="446" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">残差降幅</tspan></text>
+<rect x="414" y="456" width="62" height="9" fill="#a9b1bc" stroke="#1f2937" stroke-width="1.1"/>
+<rect x="414" y="466" width="22" height="9" fill="#d88a3a" stroke="#1f2937" stroke-width="1.1"/>
+<rect x="414" y="484" width="54" height="9" fill="#a9b1bc" stroke="#1f2937" stroke-width="1.1"/>
+<rect x="414" y="494" width="16" height="9" fill="#d88a3a" stroke="#1f2937" stroke-width="1.1"/>
+<path d="M413,452V508" stroke="#1f2937" stroke-width="1.8"/>
+<text x="562" y="473" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">g</tspan><tspan dy="0.00" font-size="18.5" font-weight="400">↑, </tspan><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">g</tspan><tspan dy="0.00" font-size="18.5" font-weight="400">↓</tspan></text>
+<text x="562" y="500" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">φ</tspan><tspan dy="0.00" font-size="18.5" font-weight="400"> = (</tspan><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">c</tspan><tspan dy="0.00" font-size="18.5" font-weight="400">, </tspan><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">g</tspan><tspan dy="0.00" font-size="18.5" font-weight="400">↑, </tspan><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">g</tspan><tspan dy="0.00" font-size="18.5" font-weight="400">↓)</tspan></text>
+<path d="M516,518V523H511L521,531L531,523H526V518Z" fill="#fdebcd" stroke="#d88a3a" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="402" y="533" width="238" height="81" rx="8" fill="#fdebcd" stroke="#d88a3a" stroke-width="1.8"/>
+<text x="521" y="555" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">与正常运动库比较</tspan></text>
+<circle cx="430.3" cy="592.3" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="426.3" cy="591.5" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="437.4" cy="591.9" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="442.5" cy="582.8" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="430.5" cy="584.1" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="423.7" cy="587.7" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="431.8" cy="591.9" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="434.1" cy="604.6" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="436.9" cy="577.8" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="431.6" cy="584.6" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="425.9" cy="598.1" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="428.2" cy="575.3" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="432.5" cy="587.0" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="420.6" cy="582.6" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<circle cx="425.0" cy="588.8" r="3" fill="#8fd08a" stroke="#1f2937" stroke-width=".9"/>
+<path d="M441,583L474,569" stroke="#1f2937" stroke-width="1.5" stroke-dasharray="3,2.4"/>
+<circle cx="477" cy="568" r="4.6" fill="#e5533d" stroke="#1f2937" stroke-width="1.3"/>
+<text x="564" y="581" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="16.5" font-style="italic" font-weight="400">m</tspan><tspan dy="3.30" font-size="11.9" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.30" font-size="16.5" font-weight="400"> = max </tspan><tspan dy="0.00" font-size="16.5" font-style="italic" font-weight="400">d</tspan><tspan dy="0.00" font-size="16.5" font-weight="400">(</tspan><tspan dy="0.00" font-size="16.5" font-style="italic" font-weight="400">φ</tspan><tspan dy="0.00" font-size="16.5" font-weight="400">, </tspan><tspan dy="0.00" font-size="16.5" font-style="italic" font-weight="400">M</tspan><tspan dy="3.30" font-size="11.9" font-weight="400">mot</tspan><tspan dy="-3.30" font-size="16.5" font-weight="400">)</tspan></text>
+<text x="566" y="605" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">m</tspan><tspan dy="3.70" font-size="13.3" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.70" font-size="18.5" font-weight="400"> &gt; </tspan><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">τ</tspan><tspan dy="3.70" font-size="13.3" font-weight="400">mot</tspan><tspan dy="-3.70" font-size="18.5" font-weight="400"> → </tspan><tspan dy="0.00" font-size="18.5" font-style="italic" font-weight="400">D</tspan><tspan dy="3.70" font-size="13.3" font-style="italic" font-weight="400">t</tspan></text>
+<rect x="690" y="50" width="384" height="296" rx="12" fill="#fff" stroke="#7c5aa8" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="882" y="75" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.0" font-weight="700">在线调度规则</tspan></text>
+<rect x="702" y="86" width="360" height="48" rx="8" fill="#e6daf5" stroke="#7c5aa8" stroke-width="1.8"/>
+<g transform="translate(714,95) scale(1)">
+<path d="M2,5H54" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M2,5H34" fill="none" stroke="#4b79b6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M14,1V9M46,1V9" fill="none" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="34" cy="5" r="5" fill="#fff" stroke="#1f2937" stroke-width="1.6"/>
+<path d="M2,18H54" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M2,18H22" fill="none" stroke="#d88a3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M14,14V22M46,14V22" fill="none" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="22" cy="18" r="5" fill="#fff" stroke="#1f2937" stroke-width="1.6"/>
+<path d="M2,31H54" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M2,31H42" fill="none" stroke="#579250" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M14,27V35M46,27V35" fill="none" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="42" cy="31" r="5" fill="#fff" stroke="#1f2937" stroke-width="1.6"/>
+</g>
+<text x="920" y="116" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">按正常视频标准化  </tspan><tspan dy="0.00" font-size="19.0" font-weight="400">(</tspan><tspan dy="0.00" font-size="19.0" font-style="italic" font-weight="400">u</tspan><tspan dy="3.80" font-size="13.7" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.80" font-size="19.0" font-weight="400">, </tspan><tspan dy="0.00" font-size="19.0" font-style="italic" font-weight="400">v</tspan><tspan dy="3.80" font-size="13.7" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.80" font-size="19.0" font-weight="400">, </tspan><tspan dy="0.00" font-size="19.0" font-style="italic" font-weight="400">w</tspan><tspan dy="3.80" font-size="13.7" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.80" font-size="19.0" font-weight="400">) → </tspan><tspan dy="0.00" font-size="19.0" font-style="italic" font-weight="400">b</tspan><tspan dy="3.80" font-size="13.7" font-style="italic" font-weight="400">i</tspan></text>
+<path d="M882,134V145M758,152V145H1006V152" fill="none" stroke="#5b3b8a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M882,145V152" fill="none" stroke="#5b3b8a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M758,157l-3.8500000000000005,-7h7.700000000000001Z" fill="#5b3b8a" stroke="#5b3b8a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M882,157l-3.8500000000000005,-7h7.700000000000001Z" fill="#5b3b8a" stroke="#5b3b8a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1006,157l-3.8500000000000005,-7h7.700000000000001Z" fill="#5b3b8a" stroke="#5b3b8a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="702" y="158" width="112" height="124" rx="9" fill="#faf7fe" stroke="#7c5aa8" stroke-width="1.8"/>
+<text x="758" y="229" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">选中强候选</tspan></text>
+<rect x="826" y="158" width="112" height="124" rx="9" fill="#faf7fe" stroke="#7c5aa8" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="882" y="229" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">推迟弱候选</tspan></text>
+<rect x="950" y="158" width="112" height="124" rx="9" fill="#faf7fe" stroke="#7c5aa8" stroke-width="1.8"/>
+<text x="1006" y="229" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">补选窗口</tspan></text>
+<g transform="translate(737,163) scale(0.98)">
+<path d="M22,2C28,7 35,8 41,8V22C41,33 33,40 22,45C11,40 3,33 3,22V8C9,8 16,7 22,2Z" fill="#8fb8ea" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M22,2C28,7 35,8 41,8V22C41,33 33,40 22,45Z" fill="#6f9fdc" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M22,2C28,7 35,8 41,8V22C41,33 33,40 22,45C11,40 3,33 3,22V8C9,8 16,7 22,2Z" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M25,9L13,26H21L18,38L31,20H23Z" fill="#ffd95a" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g transform="translate(855,163) scale(0.98)">
+<path d="M7,4H33M7,44H33" fill="none" stroke="#1f2937" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M10,5V11C10,18 18,21 18,24S10,30 10,37V43H30V37C30,30 22,27 22,24S30,18 30,11V5Z" fill="#fff" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M13,13H27C25,18 21,19 20,23C19,19 15,18 13,13Z" fill="#f9c057" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M12,42C12,36 17,35 20,32C23,35 28,36 28,42Z" fill="#f9c057" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M10,5V11C10,18 18,21 18,24S10,30 10,37V43H30V37C30,30 22,27 22,24S30,18 30,11V5Z" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M36,39v4.5c0,4 17,4 17,0v-4.5" fill="#f0a93a" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="44.5" cy="39" rx="8.5" ry="3.2" fill="#ffe08a" stroke="#1f2937" stroke-width="1.4"/>
+<path d="M36,32v4.5c0,4 17,4 17,0v-4.5" fill="#f0a93a" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="44.5" cy="32" rx="8.5" ry="3.2" fill="#ffe08a" stroke="#1f2937" stroke-width="1.4"/>
+<path d="M36,25v4.5c0,4 17,4 17,0v-4.5" fill="#f0a93a" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="44.5" cy="25" rx="8.5" ry="3.2" fill="#ffe08a" stroke="#1f2937" stroke-width="1.4"/>
+</g>
+<g transform="translate(984,164) scale(0.95)">
+<path d="M31,31L43,43" fill="none" stroke="#1f2937" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M32,32L43,43" fill="none" stroke="#d88a3a" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="19" cy="19" r="15" fill="#d3ecfb" stroke="#1f2937" stroke-width="2"/>
+<path d="M9.5,17A10,10 0 0 1 16,10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M19,12.5V25.5M12.5,19H25.5" fill="none" stroke="#2f8a3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="758" y="252" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-style="italic" font-weight="400">a</tspan><tspan dy="3.50" font-size="12.6" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.50" font-size="17.5" font-weight="400"> = 1</tspan></text>
+<text x="758" y="273" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="400">∧ </tspan><tspan dy="0.00" font-size="17.5" font-style="italic" font-weight="400">b</tspan><tspan dy="3.50" font-size="12.6" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.50" font-size="17.5" font-weight="400"> = 0</tspan></text>
+<text x="882" y="262" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.0" font-weight="400">留待后续</tspan></text>
+<text x="1006" y="252" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-style="italic" font-weight="400">C</tspan><tspan dy="3.50" font-size="12.6" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.50" font-size="17.5" font-weight="400"> &gt; </tspan><tspan dy="0.00" font-size="17.5" font-style="italic" font-weight="400">U</tspan><tspan dy="3.50" font-size="12.6" font-style="italic" font-weight="400">i</tspan><tspan dy="0.00" font-size="12.6" font-weight="400">−1</tspan></text>
+<text x="1006" y="273" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="400">∧ </tspan><tspan dy="0.00" font-size="17.5" font-style="italic" font-weight="400">v</tspan><tspan dy="3.50" font-size="12.6" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.50" font-size="17.5" font-weight="400"> ≥ </tspan><tspan dy="0.00" font-size="17.5" font-style="italic" font-weight="400">τ</tspan><tspan dy="3.50" font-size="12.6" font-style="italic" font-weight="400">v</tspan></text>
+<path d="M758,282V288" fill="none" stroke="#5b3b8a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M758,294l-4.4,-8h8.8Z" fill="#5b3b8a" stroke="#5b3b8a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M882,282V288" fill="none" stroke="#5b3b8a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M882,294l-4.4,-8h8.8Z" fill="#5b3b8a" stroke="#5b3b8a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1006,282V288" fill="none" stroke="#5b3b8a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1006,294l-4.4,-8h8.8Z" fill="#5b3b8a" stroke="#5b3b8a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="702" y="295" width="360" height="43" rx="8" fill="#e6daf5" stroke="#7c5aa8" stroke-width="1.8"/>
+<g transform="translate(711,298) scale(0.8)">
+<path d="M4,6V38C4,42 7,44 10,44H34C37,44 40,42 40,38V6" fill="#fff" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M4,21C10,17 15,25 22,21S34,17 40,21V38C40,42 37,44 34,44H10C7,44 4,42 4,38Z" fill="#b99be0" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M4,21C10,17 15,25 22,21S34,17 40,21" fill="none" stroke="#5b3b8a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M4,6V38C4,42 7,44 10,44H34C37,44 40,42 40,38V6" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1,6H43" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="22" cy="8" r="5.5" fill="#ffd95a" stroke="#1f2937" stroke-width="1.4"/>
+<path d="M33,28H40M35,34H40" fill="none" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<rect x="756" y="308" width="12" height="17" rx="2.5" fill="#7c5aa8" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="771" y="308" width="12" height="17" rx="2.5" fill="#7c5aa8" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="786" y="308" width="12" height="17" rx="2.5" fill="#7c5aa8" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="801" y="308" width="12" height="17" rx="2.5" fill="#7c5aa8" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="816" y="308" width="12" height="17" rx="2.5" fill="#7c5aa8" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="831" y="308" width="12" height="17" rx="2.5" fill="#cdb8ea" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="846" y="308" width="12" height="17" rx="2.5" fill="#cdb8ea" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="861" y="308" width="12" height="17" rx="2.5" fill="#fff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="876" y="308" width="12" height="17" rx="2.5" fill="#fff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="941" y="323" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="20.1" font-style="italic" font-weight="400">U</tspan><tspan dy="4.03" font-size="14.5" font-style="italic" font-weight="400">i</tspan><tspan dy="-4.03" font-size="20.1" font-weight="400"> ≤ </tspan><tspan dy="0.00" font-size="20.1" font-style="italic" font-weight="400">C</tspan><tspan dy="4.03" font-size="14.5" font-style="italic" font-weight="400">i</tspan></text>
+<path d="M984,317H1008" fill="none" stroke="#5b3b8a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1015,317l-8,-4.4v8.8Z" fill="#5b3b8a" stroke="#5b3b8a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="1037" cy="317" r="15" fill="#fff" stroke="#5b3b8a" stroke-width="2"/>
+<text x="1036" y="322" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">q</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">i</tspan></text>
+<path d="M729,348V409H720L738,424L756,409H747V348Z" fill="#e6daf5" stroke="#7c5aa8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="764" y="376" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="21.2" font-style="italic" font-weight="400">q</tspan><tspan dy="4.24" font-size="15.3" font-style="italic" font-weight="400">i</tspan></text>
+<rect x="690" y="392" width="384" height="232" rx="12" fill="#fff" stroke="#7c5aa8" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="894" y="416" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.0" font-weight="700">运动报警检查</tspan></text>
+<path d="M729,348V409H720L738,424L756,409H747V348Z" fill="#e6daf5" stroke="#7c5aa8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="702" y="427" width="186" height="187" rx="9" fill="#f6f2fc" stroke="#7c5aa8" stroke-width="1.8"/>
+<path d="M738,427V482H778" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M850,464H888M850,524H888" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M702,568H738" fill="none" stroke="#b4651a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M738,568V536H778V494" fill="none" stroke="#b4651a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5,3"/>
+<path d="M778,491l-4.4,8h8.8Z" fill="#b4651a" stroke="#b4651a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M778,482L846,523" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5,4"/>
+<path d="M778,482L847,464" fill="none" stroke="#1f2937" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M778,482L847,464" fill="none" stroke="#b99be0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="738" cy="482" r="8" fill="#9b7bd0" stroke="#1f2937" stroke-width="1.8"/>
+<circle cx="778" cy="482" r="6.5" fill="#fff" stroke="#1f2937" stroke-width="2"/>
+<circle cx="850" cy="464" r="7.5" fill="#ee6a55" stroke="#1f2937" stroke-width="1.8"/>
+<circle cx="850" cy="524" r="7.5" fill="#5cc46f" stroke="#1f2937" stroke-width="1.8"/>
+<circle cx="738" cy="568" r="8" fill="#f0a24a" stroke="#1f2937" stroke-width="1.8"/>
+<text x="752" y="572" text-anchor="start" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">D</tspan><tspan dy="3.60" font-size="13.0" font-style="italic" font-weight="400">e</tspan><tspan dy="2.59" font-size="9.3" font-style="italic" font-weight="400">i</tspan></text>
+<text x="850" y="450" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-style="italic" font-weight="400">D</tspan><tspan dy="0.00" font-size="17.5" font-weight="400">=0</tspan></text>
+<text x="850" y="549" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-style="italic" font-weight="400">D</tspan><tspan dy="0.00" font-size="17.5" font-weight="400">=1</tspan></text>
+<text x="795" y="604" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.6" font-style="italic" font-weight="400">q</tspan><tspan dy="0.00" font-size="19.6" font-weight="400">′</tspan><tspan dy="3.92" font-size="14.1" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.92" font-size="19.6" font-weight="400"> = </tspan><tspan dy="0.00" font-size="19.6" font-style="italic" font-weight="400">q</tspan><tspan dy="3.92" font-size="14.1" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.92" font-size="19.6" font-weight="400">(1 − </tspan><tspan dy="0.00" font-size="19.6" font-style="italic" font-weight="400">D</tspan><tspan dy="3.92" font-size="14.1" font-style="italic" font-weight="400">e</tspan><tspan dy="2.82" font-size="10.2" font-style="italic" font-weight="400">i</tspan><tspan dy="-6.74" font-size="19.6" font-weight="400">)</tspan></text>
+<path d="M888,464H902" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M906,464l-8,-4.4v8.8Z" fill="#1f2937" stroke="#1f2937" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M888,524H896V570H902" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M906,570l-8,-4.4v8.8Z" fill="#1f2937" stroke="#1f2937" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="908" y="428" width="156" height="86" rx="9" fill="#f3e6f6" stroke="#7c5aa8" stroke-width="1.8"/>
+<rect x="908" y="528" width="156" height="86" rx="9" fill="#e3f4e1" stroke="#579250" stroke-width="1.8"/>
+<text x="986" y="480" text-anchor="middle" fill="#8b2346" xml:space="preserve"><tspan dy="0.00" font-size="17.0" font-weight="700">调用 VLM</tspan></text>
+<text x="986" y="503" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">D</tspan><tspan dy="0.00" font-size="18.0" font-weight="400">=0 ⇒ </tspan><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">q</tspan><tspan dy="0.00" font-size="18.0" font-weight="400">′</tspan><tspan dy="3.60" font-size="13.0" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.60" font-size="18.0" font-weight="400">=1</tspan></text>
+<circle cx="986" cy="446" r="12.5" fill="#dc3b2b" stroke="#1f2937" stroke-width="1.6"/>
+<path d="M979.75,446H992M987,440.75L992.25,446L987,451.25" fill="none" stroke="#fff" stroke-width="2.875" stroke-linejoin="round" stroke-linecap="round" />
+<text x="986" y="580" text-anchor="middle" fill="#2b6b2a" xml:space="preserve"><tspan dy="0.00" font-size="17.0" font-weight="700">跳过调用</tspan></text>
+<text x="986" y="603" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">D</tspan><tspan dy="0.00" font-size="18.0" font-weight="400">=1 ⇒ </tspan><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">q</tspan><tspan dy="0.00" font-size="18.0" font-weight="400">′</tspan><tspan dy="3.60" font-size="13.0" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.60" font-size="18.0" font-weight="400">=0</tspan></text>
+<circle cx="986" cy="546" r="12.5" fill="#2fa84f" stroke="#1f2937" stroke-width="1.6"/>
+<path d="M980,546.25l4.125,4.5l7.75,-9" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1064,464H1097V141H1115V130L1134,148L1115,166V155H1111V478H1064Z" fill="#e6daf5" stroke="#7c5aa8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1136" y="50" width="402" height="204" rx="12" fill="#fff" stroke="#579250" stroke-width="1.8" stroke-dasharray="6,4"/>
+<rect x="1146" y="58" width="382" height="25" rx="3" fill="#eef4fc" stroke="#4b79b6" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="1337" y="76" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.0" font-weight="700">[ 场景说明 ]</tspan></text>
+<rect x="1146" y="91" width="168" height="104" rx="5" fill="#d9edd5" stroke="#579250" stroke-width="2"/>
+<image href="frames/ave_train01_000.jpg" x="1151" y="96" width="78" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#c8)"/>
+<rect x="1151" y="96" width="78" height="46" rx="2" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<image href="frames/ave_train01_000.jpg" x="1231" y="96" width="78" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#c9)"/>
+<rect x="1231" y="96" width="78" height="46" rx="2" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<image href="frames/ped2_train01_000.jpg" x="1151" y="144" width="78" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#c10)"/>
+<rect x="1151" y="144" width="78" height="46" rx="2" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<image href="frames/ped2_train01_000.jpg" x="1231" y="144" width="78" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#c11)"/>
+<rect x="1231" y="144" width="78" height="46" rx="2" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="1360" y="91" width="168" height="104" rx="5" fill="#e6daf5" stroke="#7c5aa8" stroke-width="2"/>
+<image href="frames/ave_test09_920.jpg" x="1365" y="96" width="78" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#c12)"/>
+<rect x="1365" y="96" width="78" height="46" rx="2" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<image href="frames/ave_test06_573.jpg" x="1445" y="96" width="78" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#c13)"/>
+<rect x="1445" y="96" width="78" height="46" rx="2" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<image href="frames/ped2_test12_090.jpg" x="1365" y="144" width="78" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#c14)"/>
+<rect x="1365" y="144" width="78" height="46" rx="2" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<image href="frames/ped2_test12_140.jpg" x="1445" y="144" width="78" height="46" preserveAspectRatio="xMidYMid slice" clip-path="url(#c15)"/>
+<rect x="1445" y="144" width="78" height="46" rx="2" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<circle cx="1337" cy="143" r="16" fill="#ffd95a" stroke="#1f2937" stroke-width="1.8"/>
+<path d="M1328,143H1346M1332,138.5L1327.5,143L1332,147.5M1342,138.5L1346.5,143L1342,147.5" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1230" y="213" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.0" font-weight="700">正常参考画面</tspan></text>
+<text x="1444" y="213" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.0" font-weight="700">当前窗口画面</tspan></text>
+<rect x="1146" y="221" width="382" height="25" rx="3" fill="#f6f2fc" stroke="#7c5aa8" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="1337" y="239.5" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.0" font-weight="700">[ 是否存在异常 ]</tspan></text>
+<path d="M1328,257V271H1319L1337,285L1355,271H1346V257Z" fill="#d9edd5" stroke="#579250" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1136" y="288" width="402" height="112" rx="11" fill="#fff" stroke="#579250" stroke-width="2"/>
+<g transform="translate(1146,292) scale(0.98)">
+<path d="M50,5V17" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="50" cy="6" r="5" fill="#ff8a5c" stroke="#1f2937" stroke-width="2"/>
+<rect x="3" y="36" width="12" height="25" rx="5" fill="#4b9fe0" stroke="#1f2937" stroke-width="2.4"/>
+<rect x="85" y="36" width="12" height="25" rx="5" fill="#4b9fe0" stroke="#1f2937" stroke-width="2.4"/>
+<rect x="12" y="17" width="76" height="62" rx="17" fill="#8fd0f7" stroke="#1f2937" stroke-width="2.6"/>
+<path d="M75,19C84,22 86.5,28 86.5,34V62C86.5,72 80,77.5 71,77.5C78,70 79,60 79,48S78,27 75,19Z" fill="#5fb2ea" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="21" y="28" width="58" height="40" rx="12" fill="#f4fbff" stroke="#1f2937" stroke-width="2.2"/>
+<circle cx="37" cy="44" r="6.4" fill="#1f2937" stroke="#1f2937" stroke-width="1.6"/>
+<circle cx="63" cy="44" r="6.4" fill="#1f2937" stroke="#1f2937" stroke-width="1.6"/>
+<circle cx="39" cy="41.8" r="2" fill="#fff" stroke="none" stroke-width="0"/>
+<circle cx="65" cy="41.8" r="2" fill="#fff" stroke="none" stroke-width="0"/>
+<path d="M40,56Q50,64.5 60,56" fill="none" stroke="#1f2937" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="28" cy="55" r="3" fill="#ffb3a7" stroke="none" stroke-width="0"/>
+<circle cx="72" cy="55" r="3" fill="#ffb3a7" stroke="none" stroke-width="0"/>
+<path d="M42,79V86H58V79" fill="#5fb2ea" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="23" y="86" width="54" height="19" rx="6" fill="#ffd95a" stroke="#1f2937" stroke-width="2.4"/>
+<text x="50" y="100.5" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">VLM</text>
+</g>
+<text x="1380" y="317" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="20.0" font-weight="700">冻结 Qwen3-VL-8B</tspan></text>
+<g transform="translate(1482,310) scale(0.92)">
+<path transform="rotate(0)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(60)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(120)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(180)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(240)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path transform="rotate(300)" d="M0,0V-11M0,-6.5L-3.4,-9.6M0,-6.5L3.4,-9.6" stroke="#2f7fd1" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g>
+<text x="1392" y="350" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">异常概率 </tspan><tspan dy="0.00" font-size="18.6" font-weight="400">→ </tspan><tspan dy="0.00" font-size="18.6" font-style="italic" font-weight="400">p</tspan><tspan dy="3.71" font-size="13.4" font-style="italic" font-weight="400">i</tspan></text>
+<text x="1392" y="381" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">返回时刻 </tspan><tspan dy="0.00" font-size="18.6" font-style="italic" font-weight="400">κ</tspan><tspan dy="3.71" font-size="13.4" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.71" font-size="18.6" font-weight="400"> = </tspan><tspan dy="0.00" font-size="18.6" font-style="italic" font-weight="400">e</tspan><tspan dy="3.71" font-size="13.4" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.71" font-size="18.6" font-weight="400"> + ℓ</tspan><tspan dy="3.71" font-size="13.4" font-style="italic" font-weight="400">i</tspan></text>
+<path d="M1226,403V414H1218L1234,426L1250,414H1242V403Z" fill="#d9edd5" stroke="#579250" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1432,403V414H1424L1440,426L1456,414H1448V403Z" fill="#dbe8f8" stroke="#4b79b6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1136" y="429" width="196" height="114" rx="10" fill="#d9edd5" stroke="#579250" stroke-width="1.8"/>
+<rect x="1342" y="429" width="196" height="114" rx="10" fill="#dbe8f8" stroke="#4b79b6" stroke-width="1.8"/>
+<path d="M1156,448H1182M1156,470H1182" fill="none" stroke="#1f2937" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="1156" cy="448" r="5" fill="#f0a24a" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="1156" cy="470" r="5" fill="#5cc46f" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M1176,439C1184,451 1184,467 1176,479C1197,479 1210,472 1219,459C1210,446 1197,439 1176,439Z" fill="#fff" stroke="#1f2937" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1197" y="465" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.0" font-weight="400">∨</tspan></text>
+<path d="M1219,459H1240" fill="none" stroke="#1f2937" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1247,459l-8,-4.4v8.8Z" fill="#1f2937" stroke="#1f2937" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(1256,435) scale(1)">
+<path d="M4,14C1,19 1,26 4,31M46,14C49,19 49,26 46,31" fill="none" stroke="#dc3b2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="25" cy="42" r="5" fill="#f0a93a" stroke="#1f2937" stroke-width="1.8"/>
+<path d="M25,4C14,5 12,14 12,22C12,31 8,33 7,38H43C42,33 38,31 38,22C38,14 36,5 25,4Z" fill="#ffd257" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M29,5C36,8 38,15 38,22C38,31 42,33 43,38H35C34,30 33,27 33,20S32,9 29,5Z" fill="#f0a93a" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M25,4C14,5 12,14 12,22C12,31 8,33 7,38H43C42,33 38,31 38,22C38,14 36,5 25,4Z" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="25" cy="3.4" r="2.8" fill="#ffd257" stroke="#1f2937" stroke-width="1.6"/>
+</g>
+<text x="1234" y="507" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">在线报警</tspan></text>
+<text x="1234" y="532" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">A</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.82" font-size="19.1" font-weight="400"> = </tspan><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">D</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.82" font-size="19.1" font-weight="400"> ∨ </tspan><tspan dy="0.00" font-size="19.1" font-style="italic" font-weight="400">S</tspan><tspan dy="3.82" font-size="13.7" font-style="italic" font-weight="400">t</tspan></text>
+<g transform="translate(1400,434) scale(1.02)">
+<path d="M3,46H76M3,46V3" fill="none" stroke="#1f2937" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="9" y="34" width="8" height="12" rx="1.2" fill="#dbe8f8" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="20" y="28" width="8" height="18" rx="1.2" fill="#b3cff0" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="31" y="31" width="8" height="15" rx="1.2" fill="#dbe8f8" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="42" y="18" width="8" height="28" rx="1.2" fill="#7fade3" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="53" y="10" width="8" height="36" rx="1.2" fill="#4b79b6" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="64" y="24" width="8" height="22" rx="1.2" fill="#b3cff0" stroke="#1f2937" stroke-width="1.3"/>
+<path d="M5,33C14,28 20,23 27,26S38,16 46,12S58,2 66,12L74,18" fill="none" stroke="#e5533d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="1440" y="507" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="17.5" font-weight="700">帧级异常分数</tspan></text>
+<text x="1440" y="532" text-anchor="middle" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">Ĵ</tspan><tspan dy="3.60" font-size="13.0" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.60" font-size="18.0" font-weight="400"> = </tspan><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">J</tspan><tspan dy="3.60" font-size="13.0" font-style="italic" font-weight="400">t</tspan><tspan dy="-3.60" font-size="18.0" font-weight="400"> + </tspan><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">q</tspan><tspan dy="3.60" font-size="13.0" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.60" font-size="18.0" font-weight="400">(2</tspan><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">p</tspan><tspan dy="3.60" font-size="13.0" font-style="italic" font-weight="400">i</tspan><tspan dy="-3.60" font-size="18.0" font-weight="400">−1)</tspan><tspan dy="0.00" font-size="18.0" font-style="italic" font-weight="400">σ</tspan><tspan dy="3.60" font-size="13.0" font-style="italic" font-weight="400">J</tspan></text>
+<path d="M652,202H683V193L699,212L683,231V222H652Z" fill="#dbe8f8" stroke="#4b79b6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M652,558H683V549L699,568L683,587V578H652Z" fill="#fdebcd" stroke="#d88a3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M521,614V650H1156V552" fill="none" stroke="#d88a3a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8,5"/>
+<path d="M1156,546l-4.4,8h8.8Z" fill="#d88a3a" stroke="#d88a3a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1168" y="594" text-anchor="start" fill="#b4651a" xml:space="preserve"><tspan dy="0.00" font-size="21.2" font-style="italic" font-weight="400">D</tspan><tspan dy="4.24" font-size="15.3" font-style="italic" font-weight="400">t</tspan></text>
+<text x="1168" y="617" text-anchor="start" fill="#b4651a" xml:space="preserve"><tspan dy="0.00" font-size="15.0" font-weight="700">独立报警</tspan></text>
+<rect x="1232" y="566" width="320" height="84" rx="12" fill="#f0f6fc" stroke="#4b79b6" stroke-width="2.2" stroke-dasharray="7,5"/>
+<circle cx="1256" cy="593" r="8" fill="#6f9fdc" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1273" y="599.5" text-anchor="start" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.5" font-weight="700">视觉特征</tspan></text>
+<circle cx="1408" cy="593" r="8" fill="#f0a24a" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1425" y="599.5" text-anchor="start" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.5" font-weight="700">运动报警</tspan></text>
+<circle cx="1256" cy="626" r="8" fill="#9b7bd0" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1273" y="632.5" text-anchor="start" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.5" font-weight="700">调度与跳过</tspan></text>
+<circle cx="1408" cy="626" r="8" fill="#7cc274" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1425" y="632.5" text-anchor="start" fill="#1f2937" xml:space="preserve"><tspan dy="0.00" font-size="18.5" font-weight="700">VLM 判断</tspan></text>
+</svg></body></html>
