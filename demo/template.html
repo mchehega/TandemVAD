@@ -27,6 +27,11 @@ canvas{display:block;width:100%;cursor:pointer;touch-action:none}
 @media(max-width:720px){.view{grid-template-columns:1fr}}
 </style></head><body>
 <h1>TandemVAD 离线演示</h1>
+<section class="intro">
+<p><b>任务</b>　监控画面持续到达，系统需要及时发现偏离该场景常态的目标或行为，例如行人步道上的滑板和自行车。监控画面很多，值班人员难以一直盯着看，因此发现异常时要报警，提醒他们在事件结束之前查看。正常行走不应报警，否则误报过多，报警就失去了作用。</p>
+<p><b>难点</b>　视觉语言大模型（VLM）能判断画面是否异常，但推理开销大，而且要等一个约 2 秒的窗口结束后才能回答。TandemVAD 只把少数窗口交给 VLM，同时由轻量的运动分支逐帧检测，两者任意一方报警即为最终报警。</p>
+<p><b>怎么看</b>　画面出现红框表示系统正在报警。时间轴第一行“标注”是人工标出的异常时段，最后一行“最终报警”应当尽早落在标注时段内，并避开其他时段。</p>
+</section>
 <nav id="tabs"></nav>
 <p class="case"><b>画面内容</b>　<span id="scene"></span><br><b>观看要点</b>　<span id="watch"></span></p>
 <div class="view"><img id="image" alt="监控画面">
